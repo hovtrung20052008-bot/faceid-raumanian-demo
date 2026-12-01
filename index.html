@@ -120,6 +120,57 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
 .arrows{position:absolute;right:60px;bottom:128px;display:flex;gap:10px;z-index:6}
 .arrows button{width:46px;height:46px;border-radius:50%;border:1px solid var(--rule);background:#0a1d2aee;color:var(--text);font-size:19px}.arrows button:hover{border-color:var(--teal)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}.finder b{animation:none;top:50%}}
+@media (max-width:700px){
+  body{height:auto;min-height:100%;overflow:auto}
+  #fit{position:relative;inset:auto;display:block;min-height:100vh;overflow-x:hidden}
+  #stage{width:100%;height:auto;min-height:100vh;padding-bottom:94px;overflow:visible;transform:none!important;background-size:28px 28px}
+  .top{position:relative;left:auto;right:auto;top:auto;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px}
+  .top>.badge{max-width:100%;flex-wrap:wrap;gap:8px}
+  .top>.badge:first-child{font-size:11px}
+  .top>.badge:last-child{width:100%;justify-content:space-between}
+  .who{max-width:calc(100vw - 150px);gap:6px;padding-right:10px;font-size:12px}
+  .who canvas{width:26px;height:26px}
+  #count{font-size:12px}
+  .ghostbtn{padding:8px 10px;font-size:11px}
+  .slide{position:relative;inset:auto;display:none;grid-template-columns:minmax(0,1fr);gap:18px;padding:12px 14px 18px;opacity:1;visibility:visible;transform:none;transition:none;align-items:start}
+  .slide.active{display:grid;opacity:1;visibility:visible;transform:none;transition:none}
+  .slide.wide{grid-template-columns:minmax(0,1fr);gap:18px}
+  .copy{gap:12px}
+  h1{font-size:clamp(2.4rem,11vw,3.8rem);line-height:1}
+  h2{font-size:clamp(1.8rem,8vw,2.7rem);line-height:1.04}
+  .lede{font-size:17px;line-height:1.5}
+  .try{gap:10px;padding:12px;font-size:15px}
+  .slide .viz{height:auto!important;min-height:180px;padding:42px 14px 18px;border-radius:18px;gap:14px;overflow:visible}
+  .slide .r{flex-wrap:wrap;gap:12px}
+  .slide .r>*{max-width:100%}
+  .slide .c[style*="width"]{width:100%!important;max-width:100%}
+  .finder[style*="width"]{width:min(100%,320px)!important;height:auto!important;aspect-ratio:.92}
+  .finder canvas{width:100%;height:100%}
+  .term{width:180px;height:290px;padding:40px 12px 12px}
+  .pay3{grid-template-columns:1fr;gap:10px}
+  .pay3 button{min-height:92px}
+  .meter{grid-template-columns:minmax(105px,1fr) minmax(65px,1fr) 40px;gap:8px;font-size:13px}
+  .tplrow{grid-template-columns:36px minmax(85px,1fr) minmax(60px,1fr) 40px;gap:6px;padding:6px;font-size:12px}
+  .tplrow canvas{width:36px;height:36px}
+  .big{font-size:clamp(2.5rem,12vw,4rem)}
+  .receipt div{font-size:15px}
+  .receipt .total{font-size:21px}
+  .receipt .total span:last-child{font-size:32px}
+  .line{height:76px;margin:0 12px}
+  .st{width:30px;height:30px;margin-left:-15px}
+  .st span{font-size:10px}
+  .slide#step-6 .card{overflow-x:auto}
+  .slide#step-6 table{min-width:540px}
+  .slide#ride .viz{overflow-x:auto;align-items:flex-start}
+  .slide#ride .flow{width:920px!important;height:auto!important;max-width:none}
+  nav{position:fixed;left:8px;right:8px;bottom:8px;height:56px;padding:0 8px;border:1px solid var(--rule);border-radius:16px;background:#06141fe8;backdrop-filter:blur(8px)}
+  nav .track,nav .fill{top:18px}
+  nav .stop{top:12px;width:18px;height:18px;margin-left:-9px;border-width:3px}
+  nav .stop span{display:none}
+  nav .bus{top:-2px;width:42px;height:22px;margin-left:-21px}
+  .arrows{position:relative;right:auto;bottom:auto;justify-content:flex-end;margin:10px 14px 0}
+  .arrows button{width:48px;height:48px}
+}
 </style>
 </head>
 <body>
@@ -398,7 +449,7 @@ function go(i,fromHash){i=Math.max(0,Math.min(ids.length-1,i));if(i===cur)return
   const pct=i/(ids.length-1)*100;$('fill').style.width=pct+'%';$('bus').style.left=pct+'%';$('count').textContent=String(i+1).padStart(2,'0')+' / '+ids.length;
   if(ids[i]==='step-2')resetDet();if(ids[i]==='step-3')$('tpls').innerHTML='';if(ids[i]==='step-5'){$('laneGo').classList.remove('on');$('laneNo').classList.remove('on');$('toAlt').style.display='none'}
   if(ids[i]==='step-8'&&S.altDone){S.alt=null;S.altDone=false}
-  refresh();if(!fromHash){try{history.replaceState(null,'','#'+ids[i])}catch(e){}}}
+  refresh();if(matchMedia('(max-width:700px)').matches)window.scrollTo(0,0);if(!fromHash){try{history.replaceState(null,'','#'+ids[i])}catch(e){}}}
 function fromHash(){const k=ids.indexOf(location.hash.slice(1));go(k<0?0:k,true)}
 addEventListener('hashchange',fromHash);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(ids.indexOf(b.dataset.go))});
