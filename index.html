@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06141f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Face ID Bus Fare Deck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +18,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
+html,body{height:100%;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{background:var(--ink);color:var(--text);font-family:var(--body);overflow:hidden}
 #fit{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(900px 600px at 78% 18%,#0f3a4d 0%,transparent 60%),radial-gradient(700px 500px at 8% 92%,#3a2a08 0%,transparent 55%),var(--ink)}
 #stage{width:1600px;height:900px;position:relative;flex:none;overflow:hidden;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:50px 50px}
@@ -27,7 +31,6 @@ body{background:var(--ink);color:var(--text);font-family:var(--body);overflow:hi
 .who b{font-weight:600}.who span{color:var(--amber)}
 button{font:inherit;color:inherit;cursor:pointer}
 .ghostbtn{color:var(--muted);background:none;border:1px solid var(--rule);border-radius:8px;padding:7px 12px;letter-spacing:.1em}
-.ghostbtn:hover{color:var(--text);border-color:var(--teal)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 
 .slide{position:absolute;inset:88px 60px 140px;display:grid;grid-template-columns:500px 1fr;gap:50px;align-items:center;opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
@@ -52,10 +55,10 @@ h1 em,h2 em{font-style:normal;color:var(--amber)}
 .chip{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;font:600 15px var(--mono);letter-spacing:.05em;border:1px solid}
 .chip.ok{color:var(--ok);border-color:#3fe08c66;background:#3fe08c14}.chip.bad{color:var(--bad);border-color:#ff646466;background:#ff646414}.chip.info{color:var(--teal);border-color:#22d3c566;background:#22d3c514}.chip.wait{color:var(--muted);border-color:var(--rule);background:#ffffff08}
 .btn{background:var(--amber);color:#1a1200;border:0;border-radius:14px;padding:14px 22px;font:700 19px var(--display);letter-spacing:.01em;box-shadow:0 10px 24px -10px #ffb627aa;transition:transform .15s,filter .15s;white-space:nowrap}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:active{transform:none}.btn.alt{background:none;color:var(--text);border:1px solid var(--rule);box-shadow:none}.btn.alt:hover{border-color:var(--teal)}.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn:active{transform:scale(.97)}.btn.alt{background:none;color:var(--text);border:1px solid var(--rule);box-shadow:none}.btn:disabled{opacity:.45;cursor:default;transform:none}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:9px 14px;font:500 15px var(--body);color:#c4d8e2;transition:.15s}
-.seg button:hover{border-color:var(--teal)}.seg button[aria-pressed=true]{border-color:var(--amber);background:#ffb6271f;color:var(--text);box-shadow:0 0 0 1px var(--amber) inset}
+.seg button[aria-pressed=true]{border-color:var(--amber);background:#ffb6271f;color:var(--text);box-shadow:0 0 0 1px var(--amber) inset}
 .seg.sw{flex-wrap:nowrap;gap:7px}.seg.sw button{flex:none;width:29px;height:29px;padding:0;border-radius:50%;background:var(--c)}.seg.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--amber);background:var(--c)}
 input[type=text]{width:100%;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font:500 19px var(--body);color:var(--text)}
 input[type=text]::placeholder{color:#5f7d8e}
@@ -85,7 +88,7 @@ input[type=range]{width:100%;accent-color:var(--amber);height:28px}
 .line::before{content:"";position:absolute;left:0;right:0;top:22px;height:8px;border-radius:4px;background:#1e4057}
 .line .seg2{position:absolute;top:22px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--amber));transition:.4s}
 .st{position:absolute;top:8px;width:36px;height:36px;margin-left:-18px;border-radius:50%;border:5px solid #3b6a85;background:var(--ink);transition:.2s;padding:0}
-.st:hover{border-color:var(--teal);transform:scale(1.12)}.st.a,.st.b{border-color:var(--amber);background:var(--amber)}
+.st.a,.st.b{border-color:var(--amber);background:var(--amber)}
 .st span{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 13px var(--mono);color:var(--muted)}.st.a span,.st.b span{color:var(--text)}
 .st em{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font:600 11px var(--mono);font-style:normal;letter-spacing:.1em;color:#1a1200;background:var(--amber);border-radius:5px;padding:2px 6px;display:none}.st.a em,.st.b em{display:block}
 .receipt div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;font-size:19px;color:#c4d8e2}
@@ -102,7 +105,7 @@ td{padding:11px 10px;font-size:17px;border-top:1px dashed var(--rule)}td.n{font-
 .term.good .dot{animation:pulse 1.2s 2}.term.fail{animation:shake .45s}
 .pay3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .pay3 button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;text-align:center;border:1px solid var(--rule);background:var(--panel);border-radius:18px;transition:.15s}
-.pay3 button:hover{border-color:var(--teal);transform:translateY(-3px)}.pay3 button[aria-pressed=true]{border-color:var(--amber);background:#ffb6271a}
+.pay3 button[aria-pressed=true]{border-color:var(--amber);background:#ffb6271a}
 .pay3 b{font:700 20px var(--display)}.pay3 small{color:var(--muted);font-size:14px}
 svg text{font-family:var(--mono)}
 .flow rect,.flow polygon{fill:var(--panel);stroke:var(--rule);stroke-width:2;transition:.25s}
@@ -118,59 +121,158 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
 .stop.done{border-color:var(--teal)}.stop.cur{border-color:var(--amber);background:var(--amber);box-shadow:0 0 0 7px #ffb62722}
 .stop span{position:absolute;top:32px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 12px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}.stop.cur span{color:var(--text)}
 .arrows{position:absolute;right:60px;bottom:128px;display:flex;gap:10px;z-index:6}
-.arrows button{width:46px;height:46px;border-radius:50%;border:1px solid var(--rule);background:#0a1d2aee;color:var(--text);font-size:19px}.arrows button:hover{border-color:var(--teal)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}.finder b{animation:none;top:50%}}
-@media (max-width:900px), (max-height:600px) and (max-width:1200px){
-  body{height:100%;overflow:hidden}
-  #fit{position:fixed;inset:0;display:block;height:100vh;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);overflow:hidden}
-  #stage{display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:0;padding-bottom:calc(64px + env(safe-area-inset-bottom));overflow:hidden;transform:none!important;background-size:28px 28px}
-  .top{position:relative;left:auto;right:auto;top:auto;flex:none;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px}
-  .top>.badge{max-width:100%;flex-wrap:wrap;gap:8px}
-  .top>.badge:first-child{font-size:11px}
-  .top>.badge:last-child{width:100%;justify-content:space-between}
-  .who{max-width:calc(100vw - 150px);gap:6px;padding-right:10px;font-size:12px}
-  .who canvas{width:26px;height:26px}
-  #count{font-size:12px}
-  .ghostbtn{padding:8px 10px;font-size:11px}
-  .slide{position:relative;inset:auto;display:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr);gap:14px;padding:10px 14px 18px;opacity:1;visibility:visible;transform:none;transition:none;align-content:start;align-items:start}
-  .slide.active{display:grid;opacity:1;visibility:visible;transform:none;transition:none}
-  .slide.wide{grid-template-columns:minmax(0,1fr);gap:18px}
-  .copy{gap:12px}
-  h1{font-size:clamp(2.4rem,11vw,3.8rem);line-height:1}
-  h2{font-size:clamp(1.8rem,8vw,2.7rem);line-height:1.04}
-  .lede{font-size:17px;line-height:1.5}
-  .try{gap:10px;padding:12px;font-size:15px}
-  .slide .viz{height:auto!important;min-height:180px;padding:42px 14px 18px;border-radius:18px;gap:14px;overflow:visible}
-  .slide .r{flex-wrap:wrap;gap:12px}
-  .slide .r>*{max-width:100%}
-  .slide .c[style*="width"]{width:100%!important;max-width:100%}
-  .finder[style*="width"]{width:min(100%,320px)!important;height:auto!important;aspect-ratio:.92}
-  .finder canvas{width:100%;height:100%}
-  .term{width:180px;height:290px;padding:40px 12px 12px}
-  .pay3{grid-template-columns:1fr;gap:10px}
-  .pay3 button{min-height:92px}
-  .meter{grid-template-columns:minmax(105px,1fr) minmax(65px,1fr) 40px;gap:8px;font-size:13px}
-  .tplrow{grid-template-columns:36px minmax(85px,1fr) minmax(60px,1fr) 40px;gap:6px;padding:6px;font-size:12px}
-  .tplrow canvas{width:36px;height:36px}
-  .big{font-size:clamp(2.5rem,12vw,4rem)}
-  .receipt div{font-size:15px}
-  .receipt .total{font-size:21px}
-  .receipt .total span:last-child{font-size:32px}
-  .line{height:76px;margin:0 12px}
-  .st{width:30px;height:30px;margin-left:-15px}
-  .st span{font-size:10px}
-  .slide#step-6 .card{overflow-x:auto}
-  .slide#step-6 table{min-width:540px}
-  .slide#ride .viz{overflow-x:auto;align-items:flex-start}
-  .slide#ride .flow{width:920px!important;height:auto!important;max-width:none}
-  nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));height:56px;padding:0 8px;border:1px solid var(--rule);border-radius:16px;background:#06141fe8;backdrop-filter:blur(8px)}
-  nav .track,nav .fill{top:18px}
-  nav .stop{top:12px;width:20px;height:20px;margin-left:-10px;border-width:3px}
-  nav .stop::after{content:"";position:absolute;inset:-8px}
-  nav .stop span{display:none}
-  nav .bus{top:-2px;width:42px;height:22px;margin-left:-21px}
-  .arrows{display:none}
+.arrows button{width:46px;height:46px;border-radius:50%;border:1px solid var(--rule);background:#0a1d2aee;color:var(--text);font-size:19px}
+
+@media (hover:hover){
+.ghostbtn:hover{color:var(--text);border-color:var(--teal)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:active{transform:none}
+.btn.alt:hover,.seg button:hover,.arrows button:hover{border-color:var(--teal)}
+.st:hover{border-color:var(--teal);transform:scale(1.12)}
+.pay3 button:hover{border-color:var(--teal);transform:translateY(-3px)}
 }
+.trace,#navLabel{display:none}
+
+/* ---------- Phone layout: iPhone portrait, and any short landscape screen ---------- */
+@media (max-width:899px),(max-height:559px){
+  #fit,#stage{overflow:clip}
+  #stage{width:100%;height:100%;transform:none!important;background-size:32px 32px}
+  .top{left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);font-size:12px}
+  .top .badge{gap:8px}
+  .top .badge:first-child span:not(.route),#count,#fs,#whoName{display:none}
+  .who{padding:3px 12px 3px 3px;gap:8px}.who canvas{width:30px;height:30px}
+  #curSeg button{padding:6px 11px;font-size:14px}
+  .route{padding:4px 9px}
+
+  .slide{inset:calc(env(safe-area-inset-top) + 60px) 0 calc(env(safe-area-inset-bottom) + 84px) 0;display:flex;flex-direction:column;gap:18px;align-items:stretch;
+    padding:6px calc(16px + env(safe-area-inset-right)) 28px calc(16px + env(safe-area-inset-left));overflow-x:clip;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:none}
+  .slide.wide{gap:18px}
+  .copy{gap:12px}
+  .ghost{left:auto;right:0;top:-8px;font-size:104px;-webkit-text-stroke-width:1.5px;opacity:.55}
+  .eyebrow{font-size:12px;letter-spacing:.16em}
+  h1,.slide h1{font-size:44px!important;line-height:1}
+  h2,.slide h2{font-size:34px!important;line-height:1.05}
+  .lede{font-size:16.5px;line-height:1.55}
+  .try{font-size:15px;padding:12px 14px;gap:10px;border-radius:14px}.try b{font-size:11px}
+  .btn{font-size:17px;padding:13px 18px;border-radius:12px}
+  .r{gap:12px;flex-wrap:wrap}
+  .r.stack{flex-direction:column;align-items:stretch!important;gap:18px!important;flex-wrap:nowrap}
+  .r.stack>.c{width:auto!important}
+  .viz{height:auto;min-height:0;padding:42px 14px 16px;gap:16px;border-radius:20px;justify-content:flex-start;flex:none}
+  .viz::after{left:16px;top:15px;font-size:11px}
+  .card{padding:14px 14px;border-radius:14px}
+  .chip{white-space:normal;font-size:12.5px;padding:7px 12px;letter-spacing:.03em;gap:8px;line-height:1.35}
+  .chip svg{flex:none}
+  .seg button{font-size:14px;padding:8px 12px}
+  .lab{font-size:11px}
+
+  /* intro */
+  .finder.hero{width:min(70vw,300px)!important;height:auto!important;aspect-ratio:460/500;align-self:center}
+  .finder i{width:40px;height:40px;border-width:4px}
+
+  /* step 1 */
+  #avReg{width:112px!important;height:112px!important}
+  input[type=text]{font-size:17px}
+
+  /* step 2 */
+  #detFinder{width:236px!important;height:252px!important;align-self:center}
+  #detAv{width:168px!important;height:168px!important}
+  .meter{grid-template-columns:112px minmax(0,1fr) 42px;font-size:14px;gap:10px}
+
+  /* step 3 */
+  .s3left{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"lab lab" "img seg" "img btn";align-items:center!important;column-gap:14px!important}
+  .s3left .lab{grid-area:lab}.s3left .seg{grid-area:seg}.s3left canvas{grid-area:img}.s3left .btn{grid-area:btn;justify-self:start}
+  #capAv{width:120px!important;height:120px!important}
+  .tplrow{grid-template-columns:34px minmax(0,1fr) 64px 40px;font-size:13px;gap:8px;padding:5px 6px}
+  .tplrow canvas{width:34px;height:34px}
+
+  /* step 4 */
+  .line{margin:0 22px;height:108px}
+  .st{width:28px;height:28px;margin-left:-14px;border-width:4px;top:12px}
+  .line::before,.line .seg2{top:22px}
+  .st span{font-size:10.5px;top:36px}
+  .st:nth-of-type(odd) span{top:54px}
+  .st em{top:-24px;font-size:9.5px}
+  .receipt div{font-size:15.5px;gap:12px;padding:9px 0}
+  .receipt div span:last-child{text-align:end}
+  .receipt .total{font-size:21px}.receipt .total span:last-child{font-size:34px}
+  #rateNote{font-size:12px!important}
+
+  /* step 5 */
+  .big,#sTotal{font-size:44px!important;line-height:1.05!important}
+  .lane{padding:13px 14px}.lane b{font-size:18px}
+
+  /* step 6: ledger rows become stacked cards */
+  .ledger{max-height:none!important;padding:4px 12px!important}
+  .ledger thead{display:none}
+  .ledger table,.ledger tbody{display:block}
+  .ledger tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"trip trip fare" "time method method";column-gap:10px;row-gap:2px;padding:12px 0;border-top:1px dashed var(--rule)}
+  .ledger tr:first-child{border-top:0}
+  .ledger td{border:0;padding:0;font-size:15px}
+  .ledger td:nth-child(2),.ledger td:nth-child(3){display:none}
+  .ledger td:nth-child(1){grid-area:time;color:var(--muted);font-size:13px}
+  .ledger td:nth-child(4){grid-area:trip;font-weight:600}
+  .ledger td:nth-child(5){grid-area:method;color:var(--muted);font-size:13px}
+  .ledger td:nth-child(6){grid-area:fare}
+  .ledger tr.empty{display:block;border:0}.ledger tr.empty td{display:block;padding:26px 4px!important;font-size:15px}
+  .ledger tr.new td{background:none}.ledger tr.new{background:#3fe08c14;margin:0 -12px;padding:12px}
+
+  /* step 7 */
+  .s7{align-items:center!important}
+  .term{width:190px;height:300px;padding:42px 14px 14px}
+  .term .dot{width:82px;height:82px}.term .dot svg{width:50px;height:50px}.term b{font-size:24px}
+  .s7>.c{width:100%!important}
+
+  /* step 8 */
+  .pay3{gap:8px}
+  .pay3 button{padding:12px 4px;gap:6px;border-radius:14px}
+  .pay3 svg{width:46px;height:auto}
+  .pay3 b{font-size:14.5px;line-height:1.15}.pay3 small{font-size:11.5px;line-height:1.25}
+  #altPanel{min-height:0!important;padding:14px}
+  #altPanel span,#altPanel p{font-size:15px!important}
+  #altPanel .seg button{padding:8px 10px}
+
+  /* step 9 */
+  svg.door{width:100%;height:auto;max-width:380px}
+  #boardOut p[style*="font:800"]{font-size:24px!important}
+
+  /* full ride: flowchart swaps for a vertical trace */
+  .flowviz{height:auto!important;padding:42px 14px 16px!important;align-items:stretch!important}
+  .flowviz svg.flow{display:none}
+  .trace{display:flex;flex-direction:column;gap:0;list-style:none;padding:0;margin:0}
+  .trace li{position:relative;display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 0;font-size:15px}
+  .trace li.hint{display:block;color:var(--muted);text-align:center;padding:22px 6px;font-size:15px}
+  .trace li i{width:14px;height:14px;border-radius:50%;border:3px solid var(--teal);background:var(--ink);justify-self:center;z-index:1}
+  .trace li:not(:last-child):not(.hint)::before{content:"";position:absolute;left:10px;top:50%;bottom:-50%;width:2px;background:var(--rule)}
+  .trace li b{font:600 15px var(--body)}.trace li small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+  .trace li em{font:600 11px var(--mono);font-style:normal;letter-spacing:.08em;padding:3px 8px;border-radius:999px;border:1px solid var(--rule);color:var(--muted)}
+  .trace li.ok i{border-color:var(--ok)}.trace li.ok em{color:var(--ok);border-color:#3fe08c66}
+  .trace li.bad i{border-color:var(--bad)}.trace li.bad em{color:var(--bad);border-color:#ff646466}
+  .trace li.alt i{border-color:var(--amber)}
+  #rideSeg{flex-wrap:wrap}
+  #rideBtn{width:100%}
+  #rideCtx{font-size:12px!important;line-height:1.6}
+
+  /* summary */
+  .stats{flex-wrap:nowrap}.stats .card{min-width:0;flex:1}
+  .stats .big,#sTotal{font-size:34px!important;white-space:nowrap}
+  #recap{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  #recap .card{padding:10px!important;flex-direction:column;align-items:flex-start!important;gap:2px!important}
+  #recap .mono{font-size:14px!important}#recap b{font-size:14px!important}
+
+  /* bottom bar: prev, compact line, next */
+  nav{left:calc(70px + env(safe-area-inset-left));right:calc(70px + env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 10px);height:58px}
+  nav .track,nav .fill{top:14px;height:4px}
+  .stop{width:12px;height:12px;margin-left:-6px;top:10px;border-width:3px}
+  .stop.cur{box-shadow:0 0 0 4px #ffb62733}
+  .stop span{display:none}
+  nav .bus{width:38px;height:20px;margin-left:-19px;top:-10px}
+  #navLabel{display:block;position:absolute;left:-10px;right:-10px;top:32px;text-align:center;font:500 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arrows{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 14px);justify-content:space-between;pointer-events:none}
+  .arrows button{pointer-events:auto;width:48px;height:48px}
+  #fit::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 80px);background:linear-gradient(to top,var(--ink) 70%,transparent);pointer-events:none;z-index:4}
+}
+@media (max-width:359px){h1,.slide h1{font-size:38px!important}h2,.slide h2{font-size:30px!important}.pay3 small{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}.finder b{animation:none;top:50%}}
 </style>
 </head>
 <body>
@@ -189,14 +291,14 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
       <h1>Pay the fare with <em>your face.</em></h1>
       <p class="lede">This deck is a working model. Create a passenger, fool the camera with a photo, price a trip, run out of money, and watch what the system does at each of the nine steps.</p>
       <div class="r" style="gap:12px"><button class="btn" type="button" data-go="step-1">Start as a passenger →</button><button class="btn alt" type="button" data-go="ride">Skip to the full ride</button></div></div>
-    <div class="viz" data-label="TERMINAL CAMERA · LIVE" style="align-items:center"><div class="finder scan" style="width:460px;height:500px"><canvas id="heroFace" width="920" height="1000"></canvas><i></i><i></i><i></i><i></i><b></b></div></div>
+    <div class="viz" data-label="TERMINAL CAMERA · LIVE" style="align-items:center"><div class="finder scan hero" style="width:460px;height:500px"><canvas id="heroFace" width="920" height="1000"></canvas><i></i><i></i><i></i><i></i><b></b></div></div>
   </section>
 
   <section class="slide" id="step-1">
     <div class="copy"><div class="ghost">01</div><div class="eyebrow">Step 1 of 9</div><h2>Passenger <em>registration</em></h2>
       <p class="lede">Before the first ride, a passenger verifies their identity, registers their face and links a payment method, in the app or at a service counter.</p>
       <div class="try"><b>TRY IT</b><span>Build a passenger and press <strong>Create account</strong>. This person and their wallet follow you through every later step.</span></div></div>
-    <div class="viz" data-label="SIGN-UP SIMULATOR"><div class="r" style="align-items:stretch">
+    <div class="viz" data-label="SIGN-UP SIMULATOR"><div class="r stack" style="align-items:stretch">
       <div class="c" style="width:330px">
         <label class="lab" for="nm">Name</label><input id="nm" type="text" maxlength="16" placeholder="Type a name" autocomplete="off">
         <div class="r" style="gap:16px"><canvas id="avReg" width="300" height="300" style="width:150px;height:150px;border-radius:20px;background:#12303f;flex:none"></canvas>
@@ -217,7 +319,7 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
     <div class="copy"><div class="ghost">02</div><div class="eyebrow">Step 2 of 9</div><h2>Face <em>detection</em></h2>
       <p class="lede">At the terminal, the camera captures the face and runs liveness detection to make sure it is a real person.</p>
       <div class="try"><b>TRY IT</b><span>Choose what to hold up to the camera, then scan. Can a printed photo or a phone screen get through?</span></div></div>
-    <div class="viz" data-label="LIVENESS TEST BENCH"><div class="r" style="gap:34px">
+    <div class="viz" data-label="LIVENESS TEST BENCH"><div class="r stack" style="gap:34px">
       <div class="c" style="align-items:center;width:330px"><div class="finder" id="detFinder" style="width:300px;height:320px;display:grid;place-items:center"><div id="detWrap"><canvas id="detAv" width="440" height="440" style="position:static;width:220px;height:220px;display:block"></canvas></div><i></i><i></i><i></i><i></i><b></b></div></div>
       <div class="c grow"><div class="lab">In front of the camera</div><div class="seg" id="realSeg"></div>
         <button class="btn" id="scanBtn" type="button">Scan</button>
@@ -230,8 +332,8 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
     <div class="copy"><div class="ghost">03</div><div class="eyebrow">Step 3 of 9</div><h2>Facial <em>recognition</em></h2>
       <p class="lede">The captured features are compared with every registered template in the secure passenger database. A match retrieves the account. No match means try again or pay another way.</p>
       <div class="try"><b>TRY IT</b><span>Send your passenger to the terminal, then send a stranger. The amber line is the match threshold.</span></div></div>
-    <div class="viz" data-label="1 : N TEMPLATE COMPARISON"><div class="r" style="gap:26px;align-items:flex-start">
-      <div class="c" style="width:230px;align-items:center"><div class="lab" style="align-self:stretch">At the terminal</div><div class="seg" id="whoSeg"></div><canvas id="capAv" width="400" height="400" style="width:200px;height:200px;border-radius:20px;background:#12303f;border:2px solid var(--teal)"></canvas><button class="btn" id="matchBtn" type="button">Compare</button></div>
+    <div class="viz" data-label="1 : N TEMPLATE COMPARISON"><div class="r stack" style="gap:26px;align-items:flex-start">
+      <div class="c s3left" style="width:230px;align-items:center"><div class="lab" style="align-self:stretch">At the terminal</div><div class="seg" id="whoSeg"></div><canvas id="capAv" width="400" height="400" style="width:200px;height:200px;border-radius:20px;background:#12303f;border:2px solid var(--teal)"></canvas><button class="btn" id="matchBtn" type="button">Compare</button></div>
       <div class="c grow" style="gap:6px"><div class="lab"><span>Database templates</span><span>similarity</span></div><div id="tpls" class="c" style="gap:4px"></div><div id="matchOut" style="margin-top:8px"><span class="chip wait">PRESS COMPARE</span></div></div>
     </div></div>
   </section>
@@ -241,7 +343,7 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
       <p class="lede">Once the passenger is identified, the system calculates the fare from the journey and any discount or concession they qualify for.</p>
       <div class="try"><b>TRY IT</b><span>Tap a boarding stop, then a destination. Change the passenger type and watch the fare update.</span></div></div>
     <div class="viz" data-label="FARE CALCULATOR · ILLUSTRATIVE RATES"><div class="line" id="line"><div class="seg2" id="lineSeg"></div></div>
-      <div class="r" style="align-items:flex-start;gap:26px"><div class="c" style="width:300px"><div class="lab">Passenger type</div><div class="seg" id="typeSeg2"></div><p id="rateNote" class="mono" style="font-size:13px;color:var(--muted);line-height:1.6"></p></div>
+      <div class="r stack" style="align-items:flex-start;gap:26px"><div class="c" style="width:300px"><div class="lab">Passenger type</div><div class="seg" id="typeSeg2"></div><p id="rateNote" class="mono" style="font-size:13px;color:var(--muted);line-height:1.6"></p></div>
       <div class="card receipt grow"><div><span id="fTrip"></span><span class="mono num" id="fBase"></span></div><div><span id="fStopsL"></span><span class="mono num" id="fStops"></span></div><div><span id="fDiscL"></span><span class="mono num" id="fDisc" style="color:var(--bad)"></span></div><div class="total"><span>Fare due</span><span class="num" id="fTotal"></span></div></div></div></div>
   </section>
 
@@ -249,7 +351,7 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
     <div class="copy"><div class="ghost">05</div><div class="eyebrow">Step 5 of 9</div><h2>Payment <em>verification</em></h2>
       <p class="lede">The central server checks the wallet balance or linked payment method. Enough funds and the fare is deducted automatically. Otherwise the payment is declined.</p>
       <div class="try"><b>TRY IT</b><span>Drag the balance below the fare and run the check to see a decline.</span></div></div>
-    <div class="viz" data-label="CENTRAL SERVER · BALANCE CHECK"><div class="r" style="gap:28px;align-items:stretch">
+    <div class="viz" data-label="CENTRAL SERVER · BALANCE CHECK"><div class="r stack" style="gap:28px;align-items:stretch">
       <div class="card c grow"><label class="lab" for="bal">Wallet balance</label><div class="big num" id="balBig"></div><input type="range" id="bal" min="0" max="20" step="0.1"><div class="r" style="justify-content:space-between;font-size:19px;color:var(--muted)"><span>Fare for this trip</span><span class="mono num" id="payFare" style="color:var(--text)"></span></div><button class="btn" id="payBtn" type="button">Run payment check</button></div>
       <div class="c" style="width:330px;justify-content:center"><div class="lane go" id="laneGo"><span class="chip ok" style="padding:4px 11px;font-size:12px">SUFFICIENT</span><b>Fare deducted</b><p id="goTxt">Taken automatically from the wallet.</p></div><div class="lane no" id="laneNo"><span class="chip bad" style="padding:4px 11px;font-size:12px">INSUFFICIENT</span><b>Payment declined</b><p id="noTxt">The passenger needs another way to pay.</p></div><button class="btn alt" type="button" id="toAlt" data-go="step-8" style="display:none">Pay another way →</button></div>
     </div></div>
@@ -259,7 +361,7 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
     <div class="copy"><div class="ghost">06</div><div class="eyebrow">Step 6 of 9</div><h2>Transaction <em>recording</em></h2>
       <p class="lede">After a successful payment, the server records the passenger account, fare amount, time and transport service, then sends an approval back to the terminal.</p>
       <div class="try"><b>TRY IT</b><span>Every fare you pay in this deck lands here. Pay a few and watch the ledger grow.</span></div></div>
-    <div class="viz" data-label="SERVER LEDGER · THIS SESSION"><div class="card" style="padding:8px 10px;max-height:380px;overflow:auto"><table><thead><tr><th>Time</th><th>Account</th><th>Service</th><th>Trip</th><th>Method</th><th style="text-align:right">Fare</th></tr></thead><tbody id="logBody"></tbody></table></div>
+    <div class="viz" data-label="SERVER LEDGER · THIS SESSION"><div class="card ledger" style="padding:8px 10px;max-height:380px;overflow:auto"><table><thead><tr><th>Time</th><th>Account</th><th>Service</th><th>Trip</th><th>Method</th><th style="text-align:right">Fare</th></tr></thead><tbody id="logBody"></tbody></table></div>
       <div class="r" style="justify-content:space-between"><span id="logSum" class="mono" style="color:var(--muted);font-size:14px;letter-spacing:.08em"></span><div class="r" style="gap:10px"><button class="btn alt" type="button" data-go="step-5">Pay a fare →</button><button class="ghostbtn" id="logClear" type="button">CLEAR</button></div></div></div>
   </section>
 
@@ -267,7 +369,7 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
     <div class="copy"><div class="ghost">07</div><div class="eyebrow">Step 7 of 9</div><h2>Payment <em>confirmation</em></h2>
       <p class="lede">The terminal shows a green tick and plays a confirmation sound. If the payment fails, it shows a red warning with instructions.</p>
       <div class="try"><b>TRY IT</b><span>Trigger both outcomes. Turn your sound on to hear the two tones.</span></div></div>
-    <div class="viz" data-label="TERMINAL SCREEN"><div class="r" style="gap:50px;justify-content:center"><div class="term" id="term7"><div id="term7In"></div></div>
+    <div class="viz" data-label="TERMINAL SCREEN"><div class="r stack s7" style="gap:50px;justify-content:center"><div class="term" id="term7"><div id="term7In"></div></div>
       <div class="c" style="width:300px"><button class="btn" id="okBtn" type="button" style="background:var(--ok)">✓ Payment approved</button><button class="btn" id="failBtn" type="button" style="background:var(--bad);color:#fff;box-shadow:none">✕ Payment failed</button><p id="term7Note" style="color:var(--muted);font-size:16px;line-height:1.5"></p></div></div></div>
   </section>
 
@@ -282,14 +384,14 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
     <div class="copy"><div class="ghost">09</div><div class="eyebrow">Step 9 of 9</div><h2><em>Boarding</em></h2>
       <p class="lede">Once payment is verified, through Face ID or an alternative method, the passenger is allowed to board the bus or enter the metro station.</p>
       <div class="try"><b>TRY IT</b><span>The door only opens after a verified payment in step 5 or step 8.</span></div></div>
-    <div class="viz" data-label="BUS DOOR" style="align-items:center"><svg width="520" height="300" viewBox="0 0 520 300"><rect x="20" y="40" width="480" height="200" rx="36" fill="#17b3a6"/><rect x="20" y="150" width="480" height="18" fill="#fff"/><rect x="50" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect x="152" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect x="254" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect id="door" x="372" y="66" width="96" height="160" rx="10" fill="#0d2233" style="transition:.5s"/><g id="doorIcon"></g><circle cx="120" cy="244" r="34" fill="#0b1118" stroke="#c9d3da" stroke-width="10"/><circle cx="330" cy="244" r="34" fill="#0b1118" stroke="#c9d3da" stroke-width="10"/><rect x="190" y="14" width="140" height="34" rx="6" fill="#0b1118"/><text x="260" y="38" fill="#ffb627" font-size="18" text-anchor="middle" font-weight="600">24 CITY</text></svg>
+    <div class="viz" data-label="BUS DOOR" style="align-items:center"><svg class="door" width="520" height="300" viewBox="0 0 520 300"><rect x="20" y="40" width="480" height="200" rx="36" fill="#17b3a6"/><rect x="20" y="150" width="480" height="18" fill="#fff"/><rect x="50" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect x="152" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect x="254" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect id="door" x="372" y="66" width="96" height="160" rx="10" fill="#0d2233" style="transition:.5s"/><g id="doorIcon"></g><circle cx="120" cy="244" r="34" fill="#0b1118" stroke="#c9d3da" stroke-width="10"/><circle cx="330" cy="244" r="34" fill="#0b1118" stroke="#c9d3da" stroke-width="10"/><rect x="190" y="14" width="140" height="34" rx="6" fill="#0b1118"/><text x="260" y="38" fill="#ffb627" font-size="18" text-anchor="middle" font-weight="600">24 CITY</text></svg>
       <div id="boardOut" class="c" style="align-items:center;text-align:center"></div></div>
   </section>
 
   <section class="slide wide" id="ride">
-    <div class="r" style="justify-content:space-between;align-items:flex-end"><div class="copy" style="gap:10px"><div class="eyebrow">The whole system · run any scenario</div><h2 style="font-size:50px">From a glance to <em>a seat</em></h2></div>
+    <div class="r stack" style="justify-content:space-between;align-items:flex-end"><div class="copy" style="gap:10px"><div class="eyebrow">The whole system · run any scenario</div><h2 style="font-size:50px">From a glance to <em>a seat</em></h2></div>
       <div class="r" style="gap:16px;align-items:flex-end"><div class="c" style="gap:6px"><div class="lab">Who steps up</div><div class="seg" id="rideSeg"></div></div><button class="btn" id="rideBtn" type="button">▶ Step up to the terminal</button></div></div>
-    <div class="viz" data-label="LIVE DECISION FLOW" style="height:410px;padding:44px 20px 14px;align-items:center"><svg class="flow" width="1440" height="330" viewBox="0 0 1440 330"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="#3b6a85"/></marker></defs><g font-size="14" text-anchor="middle" fill="#eaf4f8" id="flowG"></g></svg></div>
+    <div class="viz flowviz" data-label="LIVE DECISION FLOW" style="height:410px;padding:44px 20px 14px;align-items:center"><svg class="flow" width="1440" height="330" viewBox="0 0 1440 330"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="#3b6a85"/></marker></defs><g font-size="14" text-anchor="middle" fill="#eaf4f8" id="flowG"></g></svg><ol class="trace" id="trace" aria-live="polite"><li class="hint">Choose who steps up, then press play to trace the path through the system.</li></ol></div>
     <div class="c" style="gap:8px"><div id="rideOut" class="r" style="gap:10px;flex-wrap:wrap;min-height:42px"><span class="chip wait">SET A SCENARIO AND PRESS PLAY</span></div><span id="rideCtx" class="mono" style="color:var(--muted);font-size:14px;letter-spacing:.06em"></span></div>
   </section>
 
@@ -297,11 +399,11 @@ nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;tra
     <div class="copy"><div class="eyebrow">Summary</div><h1 style="font-size:84px">Scan. Match. Pay. <em>Ride.</em></h1>
       <p class="lede">Registration happens once. Every ride after that runs the same loop: detect a live face, recognise it, calculate, verify, record and confirm, with cash, card and QR always there as a fallback.</p>
       <div class="r"><button class="btn" type="button" data-go="ride">Run another ride</button><button class="btn alt" type="button" id="resetAll">Reset everything</button></div></div>
-    <div class="viz" data-label="YOUR SESSION"><div class="r" style="gap:16px"><div class="card grow"><div class="lab">Rides paid</div><div class="big num" id="sRides">0</div></div><div class="card grow"><div class="lab">Total fares</div><div class="big num" id="sTotal" style="font-size:54px;line-height:76px"></div></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" id="recap"></div></div>
+    <div class="viz" data-label="YOUR SESSION"><div class="r stats" style="gap:16px"><div class="card grow"><div class="lab">Rides paid</div><div class="big num" id="sRides">0</div></div><div class="card grow"><div class="lab">Total fares</div><div class="big num" id="sTotal" style="font-size:54px;line-height:76px"></div></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" id="recap"></div></div>
   </section>
 
   <div class="arrows"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
-  <nav aria-label="Slides"><div class="track"></div><div class="fill" id="fill"></div>
+  <nav aria-label="Slides"><div id="navLabel" aria-hidden="true"></div><div class="track"></div><div class="fill" id="fill"></div>
     <svg class="bus" id="bus" viewBox="0 0 58 30"><rect x="1" y="2" width="56" height="21" rx="6" fill="#17b3a6"/><rect x="1" y="14" width="56" height="3" fill="#fff"/><rect x="6" y="5" width="9" height="7" rx="1.5" fill="#0d2233"/><rect x="18" y="5" width="9" height="7" rx="1.5" fill="#0d2233"/><rect x="30" y="5" width="9" height="7" rx="1.5" fill="#0d2233"/><rect x="43" y="5" width="9" height="15" rx="1.5" fill="#0d2233"/><circle cx="14" cy="24" r="5" fill="#0b1118" stroke="#c9d3da" stroke-width="2"/><circle cx="43" cy="24" r="5" fill="#0b1118" stroke="#c9d3da" stroke-width="2"/></svg>
   </nav>
 </div></div>
@@ -311,7 +413,9 @@ const $=id=>document.getElementById(id);
 const names=['Start','Register','Detect','Recognise','Fare','Verify','Record','Confirm','Alternative','Board','Full ride','Summary'];
 const slides=[...document.querySelectorAll('.slide')],ids=slides.map(s=>s.id),stage=$('stage'),nav=document.querySelector('nav');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function fit(){const f=$('fit');stage.style.transform=`scale(${Math.min(f.clientWidth/1600,f.clientHeight/900)})`}
+const phone=matchMedia('(max-width:899px),(max-height:559px)');
+function fit(){const f=$('fit');stage.style.transform=phone.matches?'':`scale(${Math.min(f.clientWidth/1600,f.clientHeight/900)})`}
+phone.addEventListener?phone.addEventListener('change',fit):phone.addListener(fit);
 addEventListener('resize',fit);fit();
 const TICK='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',CROSS='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 const chip=(k,t)=>`<span class="chip ${k} pop">${k==='ok'?TICK:k==='bad'?CROSS:''}${t}</span>`;
@@ -350,7 +454,10 @@ const faceMesh=(cv,o={})=>mesh(cv,{clear:false,cx:.5,cy:.47,sc:.27,lw:cv.width/1
 const randFace=R=>({skin:Math.floor(R()*4),hc:Math.floor(R()*5),hair:Math.floor(R()*4),gl:R()>.6,shirt:['#ff6b4a','#2f6fde','#8e5cf2','#19b86a','#d9486e'][Math.floor(R()*5)]});
 
 // ---------- sound (only ever started from a click)
-let AC=null;function tone(seq){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const[f,d,type]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
+let AC=null;
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockAudio,{once:true,passive:true}));
+function tone(seq){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const[f,d,type]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
 const beepOk=()=>tone([[1318,.14],[1760,.3]]),beepBad=()=>tone([[160,.22,'square'],[120,.32,'square']]);
 
 // ---------- generic segmented control
@@ -375,7 +482,7 @@ const R={
   const f=fare();$('fTrip').textContent='Base fare';$('fBase').textContent=money(BASE);$('fStopsL').textContent=`${f.n} stop${f.n>1?'s':''} × ${money(PER)}`;$('fStops').textContent=money(PER*f.n);$('fDiscL').textContent=f.d?TYPES.find(t=>t[0]===S.type)[1].replace(/ −.*/,'')+' concession':'No concession';$('fDisc').textContent=f.d?'−'+Math.round(f.d*100)+'%  (−'+money(f.gross-f.net)+')':'—';$('fTotal').textContent=money(f.net);
   $('rateNote').textContent=`${STOPS[S.from]} → ${STOPS[S.to]} · ${money(BASE)} base + ${money(PER)} per stop. Rates are made up for this demo.`},
  'step-5'(){const f=fare();$('bal').value=S.bal;$('balBig').textContent=money(S.bal);$('payFare').textContent=money(f.net);$('balBig').style.color=S.bal<f.net?'var(--bad)':'var(--text)'},
- 'step-6'(){$('logBody').innerHTML=S.log.length?S.log.map(l=>`<tr class="${l.fresh?'new rise':''}"><td class="n">${l.t}</td><td class="n">${l.acct}</td><td>Bus 24</td><td>${l.trip}</td><td>${l.method}</td><td class="n" style="text-align:right">${money(l.fare)}</td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:40px 0">No transactions yet. Pay a fare in step 5 or step 8 and it will be recorded here.</td></tr>';S.log.forEach(l=>l.fresh=false);$('logSum').textContent=`${S.log.length} TRANSACTION${S.log.length===1?'':'S'} · TOTAL ${money(S.log.reduce((a,l)=>a+l.fare,0))}`},
+ 'step-6'(){$('logBody').innerHTML=S.log.length?S.log.map(l=>`<tr class="${l.fresh?'new rise':''}"><td class="n">${l.t}</td><td class="n">${l.acct}</td><td>Bus 24</td><td>${l.trip}</td><td>${l.method}</td><td class="n" style="text-align:right">${money(l.fare)}</td></tr>`).join(''):'<tr class="empty"><td colspan="6" style="color:var(--muted);text-align:center;padding:40px 0">No transactions yet. Pay a fare in step 5 or step 8 and it will be recorded here.</td></tr>';S.log.forEach(l=>l.fresh=false);$('logSum').textContent=`${S.log.length} TRANSACTION${S.log.length===1?'':'S'} · TOTAL ${money(S.log.reduce((a,l)=>a+l.fare,0))}`},
  'step-7'(){drawTerm(S.last)},
  'step-8'(){const el=$('altSeg');el.innerHTML='';[['cash','Cash','Coins or notes','<svg width="76" height="54" viewBox="0 0 150 110"><rect x="12" y="34" width="110" height="58" rx="8" fill="#2c9d57" transform="rotate(-8 67 63)"/><rect x="18" y="26" width="110" height="58" rx="8" fill="#3fc873"/><circle cx="73" cy="55" r="16" fill="none" stroke="#d9ffe6" stroke-width="4"/><circle cx="122" cy="84" r="18" fill="#ffb627" stroke="#b97a00" stroke-width="3"/></svg>'],['card','Transport card','Tap on the reader','<svg width="80" height="54" viewBox="0 0 160 104"><rect x="4" y="4" width="152" height="96" rx="12" fill="#2f6fde"/><rect x="18" y="20" width="34" height="24" rx="4" fill="#ffe08a"/><path d="M112 78a14 14 0 0 0 0-24M122 86a26 26 0 0 0 0-40M132 94a38 38 0 0 0 0-56" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'],['qr','QR code','Scan from a phone','<svg width="54" height="54" viewBox="0 0 54 54"><rect width="54" height="54" rx="6" fill="#fff"/><g fill="#0b1b26"><rect x="5" y="5" width="16" height="16"/><rect x="33" y="5" width="16" height="16"/><rect x="5" y="33" width="16" height="16"/><rect x="25" y="25" width="6" height="6"/><rect x="35" y="27" width="6" height="6"/><rect x="43" y="35" width="6" height="6"/><rect x="27" y="39" width="6" height="10"/><rect x="37" y="43" width="6" height="6"/><rect x="25" y="9" width="4" height="10"/></g><g fill="#fff"><rect x="9" y="9" width="8" height="8"/><rect x="37" y="9" width="8" height="8"/><rect x="9" y="37" width="8" height="8"/></g></svg>']].forEach(([v,t,d,ic])=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(S.alt===v));b.innerHTML=`${ic}<b>${t}</b><small>${d}</small>`;b.onclick=()=>{S.alt=v;S.tender=0;S.altDone=false;refresh()};el.appendChild(b)});altPanel()},
  'step-9'(){const ok=!!S.paid;$('door').setAttribute('fill',ok?'#3fe08c':'#0d2233');$('doorIcon').innerHTML=ok?'<path d="M398 148l16 16 30-34" fill="none" stroke="#06141f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'<rect x="402" y="140" width="36" height="30" rx="5" fill="#ff6464"/><path d="M409 140v-10a11 11 0 0 1 22 0v10" fill="none" stroke="#ff6464" stroke-width="6"/>';
@@ -430,14 +537,17 @@ const NODES={};(()=>{const G=$('flowG'),NS='http://www.w3.org/2000/svg';const el
   arrow(`M${X(2)} ${Y+46}V${Y2}H${X(4)-69}`,'NO · SPOOF',X(2)+10,Y+78,'#ff6464');arrow(`M${X(3)} ${Y+46}V${Y2-16}H${X(4)-69}`,'NO',X(3)+10,Y+78,'#ff6464');arrow(`M${X(5)} ${Y+46}V${Y2}H${X(4)+69}`,'NO · DECLINED',X(5)-116,Y+78,'#ff6464');
   arrow(`M${X(4)} ${Y2+34}V${Y2+58}H${X(6)}V${Y2+37}`);arrow(`M${X(6)+66} ${Y2}H${X(7)-69}`);arrow(`M${X(7)+66} ${Y2}H${X(8)}V${Y+37}`);
 })();
-$('rideBtn').onclick=()=>{Object.values(NODES).forEach(n=>n.classList.remove('lit'));const f=fare(),path=['approach','capture','live'];let msg,ok=false,why='';
+const TR={approach:['Approach','Passenger steps up to the terminal'],capture:['Capture','Camera captures the face'],live:['Live person?','Liveness check'],match:['Match?','Compared with registered templates'],fare:['Fare','Calculated for this trip'],funds:['Enough funds?','Wallet balance checked'],deduct:['Deduct','Fare taken and recorded'],tick:['Green tick','Confirmation sound'],board:['Board','The door opens'],warn:['Red warning','Instructions on screen'],alt:['Other way','Cash, card or QR'],verified:['Verified','Payment confirmed']};
+function traceAdd(k,res){const li=document.createElement('li');const r=res[k];let cls='',tag='';if(k in res){cls=r?'ok':'bad';tag=r?'YES':(k==='live'?'NO · SPOOF':k==='match'?'NO MATCH':'DECLINED')}else if(k==='board'||k==='tick'||k==='verified'){cls='ok'}else if(k==='warn'){cls='bad'}else if(k==='alt'){cls='alt'}
+  li.className=cls+' rise';li.innerHTML=`<i></i><span><b>${TR[k][0]}</b><small>${TR[k][1]}</small></span>${tag?`<em>${tag}</em>`:''}`;const T=$('trace');T.querySelector('.hint')?.remove();T.appendChild(li);li.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+$('rideBtn').onclick=()=>{Object.values(NODES).forEach(n=>n.classList.remove('lit'));$('trace').innerHTML='';const f=fare(),path=['approach','capture','live'];let msg,ok=false,why='';const res={live:S.ride!=='photo'};
   if(S.ride==='photo'){why='Liveness check failed: a photo has no depth and does not blink.'}
-  else{path.push('match');if(S.ride==='x'||!S.reg){why=S.ride==='x'?'No registered template matches this face.':'You have not registered, so no template matches.'}
-   else{path.push('fare','funds');if(S.bal<f.net){why=`Wallet has ${money(S.bal)}, fare is ${money(f.net)}. Payment declined.`}else{path.push('deduct','tick','board');ok=true}}}
+  else{path.push('match');res.match=!(S.ride==='x'||!S.reg);if(S.ride==='x'||!S.reg){why=S.ride==='x'?'No registered template matches this face.':'You have not registered, so no template matches.'}
+   else{path.push('fare','funds');res.funds=S.bal>=f.net;if(S.bal<f.net){why=`Wallet has ${money(S.bal)}, fare is ${money(f.net)}. Payment declined.`}else{path.push('deduct','tick','board');ok=true}}}
   if(!ok)path.push('warn','alt','verified','board');$('rideBtn').disabled=true;$('rideOut').innerHTML='<span class="chip info">RUNNING…</span>';
-  path.forEach((k,i)=>later(()=>{NODES[k].classList.add('lit');if(k==='tick')beepOk();if(k==='warn')beepBad()},i*(reduce?0:420)));
+  path.forEach((k,i)=>later(()=>{NODES[k].classList.add('lit');traceAdd(k,res);if(k==='tick')beepOk();if(k==='warn')beepBad()},i*(reduce?0:420)));
   later(()=>{$('rideBtn').disabled=false;if(ok){pay('Face ID');msg=chip('ok',`BOARDED BY FACE ID · ${money(f.net)} DEDUCTED`)}else{pay('Cash');msg=chip('bad','FACE ID FAILED')+' '+chip('ok','BOARDED AFTER PAYING CASH')+`<span style="color:var(--muted);font-size:15px">${why}</span>`}$('rideOut').innerHTML=msg;topBar();R.ride()},path.length*420+200)};
-$('resetAll').onclick=()=>{const c=S.cur;S=fresh();S.cur=c;$('tpls').innerHTML='';$('regSteps').innerHTML='';refresh()};
+$('resetAll').onclick=()=>{const c=S.cur;S=fresh();S.cur=c;$('tpls').innerHTML='';$('regSteps').innerHTML='';$('trace').innerHTML='<li class="hint">Choose who steps up, then press play to trace the path through the system.</li>';refresh()};
 
 // ---------- shell
 function topBar(){avatar($('whoAv'),S.face);$('whoName').textContent=S.reg?S.name:(S.name||'No account yet');$('whoBal').textContent=money(S.bal)}
@@ -447,15 +557,16 @@ let cur=-1;
 function go(i,fromHash){i=Math.max(0,Math.min(ids.length-1,i));if(i===cur)return;cur=i;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];$('payBtn').disabled=false;$('rideBtn').disabled=false;delete $('regSteps').dataset.live;
   slides.forEach((s,k)=>s.classList.toggle('active',k===i));stops.forEach((s,k)=>{s.classList.toggle('done',k<i);s.classList.toggle('cur',k===i)});
   const pct=i/(ids.length-1)*100;$('fill').style.width=pct+'%';$('bus').style.left=pct+'%';$('count').textContent=String(i+1).padStart(2,'0')+' / '+ids.length;
+  $('navLabel').textContent=(i>0&&i<10?'Step '+i+' of 9 · ':'')+names[i]+'  '+(i+1)+'/'+ids.length;slides[i].scrollTop=0;
   if(ids[i]==='step-2')resetDet();if(ids[i]==='step-3')$('tpls').innerHTML='';if(ids[i]==='step-5'){$('laneGo').classList.remove('on');$('laneNo').classList.remove('on');$('toAlt').style.display='none'}
   if(ids[i]==='step-8'&&S.altDone){S.alt=null;S.altDone=false}
-  if(matchMedia('(max-width:900px), (max-height:600px) and (max-width:1200px)').matches){slides[i].scrollTop=0;window.scrollTo(0,0)}refresh();if(!fromHash){try{history.replaceState(null,'','#'+ids[i])}catch(e){}}}
+  refresh();if(!fromHash){try{history.replaceState(null,'','#'+ids[i])}catch(e){}}}
 function fromHash(){const k=ids.indexOf(location.hash.slice(1));go(k<0?0:k,true)}
 addEventListener('hashchange',fromHash);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(ids.indexOf(b.dataset.go))});
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(ids.length-1)});
 $('next').onclick=()=>go(cur+1);$('prev').onclick=()=>go(cur-1);
-let tx=null;addEventListener('touchstart',e=>{tx=e.target.closest('input,button,.seg')?null:e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(cur+(dx<0?1:-1));tx=null});
+let tx=null,ty=0;addEventListener('touchstart',e=>{tx=e.target.closest('input,button,.seg,.line,.ledger')?null:e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy))go(cur+(dx<0?1:-1));tx=null},{passive:true});
 $('fs').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
 fromHash();
 </script>
