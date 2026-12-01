@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face ID Bus Fare Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: a 1600x900 stage. Copy on the left, a working simulator on the right, a transit line with stops as navigation. One passenger's state carries through every slide. Single dark theme by choice. */
+  --ink:#06141f; --panel:#0a1d2a; --rule:#1e4057; --text:#eaf4f8; --muted:#8eabbb;
+  --teal:#22d3c5; --amber:#ffb627; --ok:#3fe08c; --bad:#ff6464;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--text);font-family:var(--body);overflow:hidden}
+#fit{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(900px 600px at 78% 18%,#0f3a4d 0%,transparent 60%),radial-gradient(700px 500px at 8% 92%,#3a2a08 0%,transparent 55%),var(--ink)}
+#stage{width:1600px;height:900px;position:relative;flex:none;overflow:hidden;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:50px 50px}
+.top{position:absolute;left:60px;right:60px;top:26px;display:flex;justify-content:space-between;align-items:center;font:500 14px var(--mono);letter-spacing:.12em;color:var(--muted);z-index:5}
+.badge{display:inline-flex;align-items:center;gap:12px}
+.route{background:var(--amber);color:#1a1200;font-weight:600;padding:5px 11px;border-radius:6px;letter-spacing:.06em}
+.who{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:999px;padding:4px 16px 4px 4px;background:#0a1d2acc;color:var(--text);letter-spacing:.04em}
+.who canvas{width:34px;height:34px;border-radius:50%;background:#12303f}
+.who b{font-weight:600}.who span{color:var(--amber)}
+button{font:inherit;color:inherit;cursor:pointer}
+.ghostbtn{color:var(--muted);background:none;border:1px solid var(--rule);border-radius:8px;padding:7px 12px;letter-spacing:.1em}
+.ghostbtn:hover{color:var(--text);border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+.slide{position:absolute;inset:88px 60px 140px;display:grid;grid-template-columns:500px 1fr;gap:50px;align-items:center;opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.slide.wide{grid-template-columns:1fr;align-content:center;gap:20px}
+.copy{position:relative;display:flex;flex-direction:column;gap:20px}
+.ghost{position:absolute;left:-12px;top:-190px;font:800 270px/1 var(--display);color:transparent;-webkit-text-stroke:2px #1f4a61;letter-spacing:-.04em;user-select:none;z-index:-1}
+.eyebrow{font:500 15px var(--mono);letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:96px;line-height:.96}h2{font-size:58px;line-height:1}
+h1 em,h2 em{font-style:normal;color:var(--amber)}
+.lede{font-size:21px;line-height:1.5;color:#c4d8e2}
+.try{display:flex;gap:14px;align-items:flex-start;border:1px dashed #ffb62788;background:#ffb6270f;border-radius:16px;padding:14px 18px;font-size:18px;line-height:1.45}
+.try b{flex:none;font:600 13px var(--mono);letter-spacing:.14em;color:#1a1200;background:var(--amber);border-radius:6px;padding:4px 8px;margin-top:2px}
+.viz{position:relative;height:100%;border:1px solid var(--rule);border-radius:28px;background:linear-gradient(160deg,#0f2a3b,#091b28 70%);box-shadow:0 40px 90px -40px #000,inset 0 1px 0 #ffffff14;padding:52px 34px 28px;display:flex;flex-direction:column;justify-content:center;gap:20px;overflow:hidden}
+.viz::after{content:attr(data-label);position:absolute;left:26px;top:18px;font:500 13px var(--mono);letter-spacing:.18em;color:var(--muted)}
+.mono{font-family:var(--mono)}.num{font-variant-numeric:tabular-nums}
+.r{display:flex;gap:22px;align-items:center}.c{display:flex;flex-direction:column;gap:14px}.grow{flex:1;min-width:0}
+.lab{font:500 12.5px var(--mono);letter-spacing:.16em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between}
+.lab output{color:var(--amber);font-weight:600;letter-spacing:.04em}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:18px 20px}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;font:600 15px var(--mono);letter-spacing:.05em;border:1px solid}
+.chip.ok{color:var(--ok);border-color:#3fe08c66;background:#3fe08c14}.chip.bad{color:var(--bad);border-color:#ff646466;background:#ff646414}.chip.info{color:var(--teal);border-color:#22d3c566;background:#22d3c514}.chip.wait{color:var(--muted);border-color:var(--rule);background:#ffffff08}
+.btn{background:var(--amber);color:#1a1200;border:0;border-radius:14px;padding:14px 22px;font:700 19px var(--display);letter-spacing:.01em;box-shadow:0 10px 24px -10px #ffb627aa;transition:transform .15s,filter .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:active{transform:none}.btn.alt{background:none;color:var(--text);border:1px solid var(--rule);box-shadow:none}.btn.alt:hover{border-color:var(--teal)}.btn:disabled{opacity:.45;cursor:default;transform:none}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:9px 14px;font:500 15px var(--body);color:#c4d8e2;transition:.15s}
+.seg button:hover{border-color:var(--teal)}.seg button[aria-pressed=true]{border-color:var(--amber);background:#ffb6271f;color:var(--text);box-shadow:0 0 0 1px var(--amber) inset}
+.seg.sw{flex-wrap:nowrap;gap:7px}.seg.sw button{flex:none;width:29px;height:29px;padding:0;border-radius:50%;background:var(--c)}.seg.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--amber);background:var(--c)}
+input[type=text]{width:100%;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font:500 19px var(--body);color:var(--text)}
+input[type=text]::placeholder{color:#5f7d8e}
+input[type=range]{width:100%;accent-color:var(--amber);height:28px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes sweep{0%,100%{top:6%}50%{top:90%}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #3fe08c88}100%{box-shadow:0 0 0 34px #3fe08c00}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.pop{animation:pop .45s both}.rise{animation:rise .5s both}
+
+.finder{position:relative;flex:none}
+.finder canvas{position:absolute;inset:0;width:100%;height:100%}
+.finder i{position:absolute;width:54px;height:54px;border:5px solid var(--fc,var(--teal));filter:drop-shadow(0 0 10px var(--fc,var(--teal)));transition:.3s}
+.finder i:nth-of-type(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}.finder i:nth-of-type(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.finder i:nth-of-type(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 14px}.finder i:nth-of-type(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.finder b{position:absolute;left:4%;right:4%;height:3px;background:#dffffb;box-shadow:0 0 22px 8px #22d3c580;animation:sweep 2.2s ease-in-out infinite;display:none}
+.finder.scan b{display:block}
+.photo{background:#f4f1e8;padding:14px 14px 34px;border-radius:4px;transform:rotate(-3deg);box-shadow:0 14px 30px -10px #000}
+.screen{background:#05090d;padding:22px 10px;border-radius:22px;border:2px solid #33566b}
+.meter{display:grid;grid-template-columns:150px 1fr 54px;gap:12px;align-items:center;font-size:16px}
+.bar{height:12px;border-radius:6px;background:#12303f;overflow:hidden;position:relative}.bar u{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--bc,var(--teal));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.tplrow{display:grid;grid-template-columns:44px 150px 1fr 56px;gap:12px;align-items:center;padding:6px 10px;border-radius:12px;border:1px solid transparent;font-size:15px}
+.tplrow canvas{width:44px;height:44px;border-radius:50%;background:#12303f}.tplrow.hit{border-color:#3fe08c88;background:#0b2a1b}
+.tplrow .bar::after{content:"";position:absolute;left:80%;top:-3px;bottom:-3px;width:2px;background:var(--amber)}
+.line{position:relative;height:96px;margin:0 30px}
+.line::before{content:"";position:absolute;left:0;right:0;top:22px;height:8px;border-radius:4px;background:#1e4057}
+.line .seg2{position:absolute;top:22px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--amber));transition:.4s}
+.st{position:absolute;top:8px;width:36px;height:36px;margin-left:-18px;border-radius:50%;border:5px solid #3b6a85;background:var(--ink);transition:.2s;padding:0}
+.st:hover{border-color:var(--teal);transform:scale(1.12)}.st.a,.st.b{border-color:var(--amber);background:var(--amber)}
+.st span{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 13px var(--mono);color:var(--muted)}.st.a span,.st.b span{color:var(--text)}
+.st em{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font:600 11px var(--mono);font-style:normal;letter-spacing:.1em;color:#1a1200;background:var(--amber);border-radius:5px;padding:2px 6px;display:none}.st.a em,.st.b em{display:block}
+.receipt div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;font-size:19px;color:#c4d8e2}
+.receipt div+div{border-top:1px dashed var(--rule)}.receipt .total{border-top:2px solid var(--text);font:800 26px var(--display);color:var(--text)}.receipt .total span:last-child{color:var(--ok);font-size:44px}
+.big{font:800 76px/1 var(--display)}
+.lane{border-radius:16px;padding:16px 18px;border:1px solid var(--rule);background:var(--panel);opacity:.5;transition:.3s}.lane b{display:block;font:700 20px var(--display);margin-top:6px}.lane p{font-size:15px;color:var(--muted);margin-top:4px}
+.lane.on{opacity:1}.lane.go.on{border-color:#3fe08c88;background:#0b2a1b}.lane.no.on{border-color:#ff646488;background:#2a1014}
+table{border-collapse:collapse;width:100%}th{font:500 12px var(--mono);letter-spacing:.14em;color:var(--muted);text-align:left;padding:8px 10px;text-transform:uppercase}
+td{padding:11px 10px;font-size:17px;border-top:1px dashed var(--rule)}td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}tr.new td{background:#3fe08c14}
+.term{width:230px;height:370px;border-radius:26px;background:#0b1622;border:2px solid #2a4a5f;padding:50px 16px 16px;position:relative;box-shadow:0 30px 60px -20px #000;flex:none}
+.term::before{content:"";position:absolute;left:50%;top:15px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#02060a;border:4px solid var(--tc,#22d3c5)}
+.term>div{height:100%;border-radius:14px;background:var(--tc,#0d2233);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;transition:background .25s}
+.term .dot{width:110px;height:110px;border-radius:50%;background:#fff;display:grid;place-items:center}.term b{font:800 30px var(--display)}.term small{font-size:14px;opacity:.9;padding:0 8px}
+.term.good .dot{animation:pulse 1.2s 2}.term.fail{animation:shake .45s}
+.pay3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pay3 button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;text-align:center;border:1px solid var(--rule);background:var(--panel);border-radius:18px;transition:.15s}
+.pay3 button:hover{border-color:var(--teal);transform:translateY(-3px)}.pay3 button[aria-pressed=true]{border-color:var(--amber);background:#ffb6271a}
+.pay3 b{font:700 20px var(--display)}.pay3 small{color:var(--muted);font-size:14px}
+svg text{font-family:var(--mono)}
+.flow rect,.flow polygon{fill:var(--panel);stroke:var(--rule);stroke-width:2;transition:.25s}
+.flow .n{opacity:.38;transition:.25s}.flow .n.lit{opacity:1}.flow .n.lit rect,.flow .n.lit polygon{stroke:var(--teal);fill:#0f3340;filter:drop-shadow(0 0 10px #22d3c588)}
+.flow .n.lit.g rect{stroke:var(--ok);fill:#0b2a1b;filter:drop-shadow(0 0 12px #3fe08c88)}.flow .n.lit.b rect{stroke:var(--bad);fill:#2a1014;filter:drop-shadow(0 0 12px #ff646488)}.flow .n.lit.y rect{stroke:var(--amber);fill:#2a2208}
+.flow path{fill:none;stroke:#3b6a85;stroke-width:2.5}
+
+nav{position:absolute;left:60px;right:60px;bottom:40px;height:76px;z-index:5}
+nav .track{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:var(--rule)}
+nav .fill{position:absolute;left:0;top:20px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--amber));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+nav .bus{position:absolute;top:-6px;width:58px;height:30px;margin-left:-29px;transition:left .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 6px 10px #000);pointer-events:none}
+.stop{position:absolute;top:11px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ink);border:4px solid var(--rule);padding:0;transition:.3s}
+.stop.done{border-color:var(--teal)}.stop.cur{border-color:var(--amber);background:var(--amber);box-shadow:0 0 0 7px #ffb62722}
+.stop span{position:absolute;top:32px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 12px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}.stop.cur span{color:var(--text)}
+.arrows{position:absolute;right:60px;bottom:128px;display:flex;gap:10px;z-index:6}
+.arrows button{width:46px;height:46px;border-radius:50%;border:1px solid var(--rule);background:#0a1d2aee;color:var(--text);font-size:19px}.arrows button:hover{border-color:var(--teal)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}.finder b{animation:none;top:50%}}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <div class="top">
+    <div class="badge"><span class="route">24 CITY</span><span>FACE ID FARE · INTERACTIVE</span></div>
+    <div class="badge">
+      <div class="who"><canvas id="whoAv" width="68" height="68"></canvas><b id="whoName">No account yet</b><span id="whoBal" class="num"></span></div>
+      <div class="seg" id="curSeg" aria-label="Currency"></div>
+      <span id="count" class="num">01 / 12</span><button id="fs" class="ghostbtn" type="button">FULL SCREEN</button>
+    </div>
+  </div>
+
+  <section class="slide" id="intro">
+    <div class="copy"><div class="eyebrow">Integrated Face ID payment · try it yourself</div>
+      <h1>Pay the fare with <em>your face.</em></h1>
+      <p class="lede">This deck is a working model. Create a passenger, fool the camera with a photo, price a trip, run out of money, and watch what the system does at each of the nine steps.</p>
+      <div class="r" style="gap:12px"><button class="btn" type="button" data-go="step-1">Start as a passenger →</button><button class="btn alt" type="button" data-go="ride">Skip to the full ride</button></div></div>
+    <div class="viz" data-label="TERMINAL CAMERA · LIVE" style="align-items:center"><div class="finder scan" style="width:460px;height:500px"><canvas id="heroFace" width="920" height="1000"></canvas><i></i><i></i><i></i><i></i><b></b></div></div>
+  </section>
+
+  <section class="slide" id="step-1">
+    <div class="copy"><div class="ghost">01</div><div class="eyebrow">Step 1 of 9</div><h2>Passenger <em>registration</em></h2>
+      <p class="lede">Before the first ride, a passenger verifies their identity, registers their face and links a payment method, in the app or at a service counter.</p>
+      <div class="try"><b>TRY IT</b><span>Build a passenger and press <strong>Create account</strong>. This person and their wallet follow you through every later step.</span></div></div>
+    <div class="viz" data-label="SIGN-UP SIMULATOR"><div class="r" style="align-items:stretch">
+      <div class="c" style="width:330px">
+        <label class="lab" for="nm">Name</label><input id="nm" type="text" maxlength="16" placeholder="Type a name" autocomplete="off">
+        <div class="r" style="gap:16px"><canvas id="avReg" width="300" height="300" style="width:150px;height:150px;border-radius:20px;background:#12303f;flex:none"></canvas>
+          <div class="c" style="gap:10px"><div class="seg sw" id="skinSeg" aria-label="Skin tone"></div><div class="seg sw" id="hcSeg" aria-label="Hair colour"></div><button class="ghostbtn" id="rnd" type="button" style="letter-spacing:.06em">Surprise me</button></div></div>
+        <div class="lab">Hair</div><div class="seg" id="hairSeg"></div>
+        <div class="seg" id="glSeg"></div>
+      </div>
+      <div class="c grow">
+        <div class="lab">Passenger type</div><div class="seg" id="typeSeg"></div>
+        <label class="lab" for="top">Wallet top-up <output id="topOut"></output></label><input type="range" id="top" min="0" max="20" step="0.5" value="5">
+        <button class="btn" id="regBtn" type="button">Create account</button>
+        <div class="c" id="regSteps" style="gap:8px"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="slide" id="step-2">
+    <div class="copy"><div class="ghost">02</div><div class="eyebrow">Step 2 of 9</div><h2>Face <em>detection</em></h2>
+      <p class="lede">At the terminal, the camera captures the face and runs liveness detection to make sure it is a real person.</p>
+      <div class="try"><b>TRY IT</b><span>Choose what to hold up to the camera, then scan. Can a printed photo or a phone screen get through?</span></div></div>
+    <div class="viz" data-label="LIVENESS TEST BENCH"><div class="r" style="gap:34px">
+      <div class="c" style="align-items:center;width:330px"><div class="finder" id="detFinder" style="width:300px;height:320px;display:grid;place-items:center"><div id="detWrap"><canvas id="detAv" width="440" height="440" style="position:static;width:220px;height:220px;display:block"></canvas></div><i></i><i></i><i></i><i></i><b></b></div></div>
+      <div class="c grow"><div class="lab">In front of the camera</div><div class="seg" id="realSeg"></div>
+        <button class="btn" id="scanBtn" type="button">Scan</button>
+        <div class="c card" style="gap:12px"><div class="meter"><span>Depth (3D shape)</span><div class="bar"><u id="m0"></u></div><span class="mono num" id="v0">–</span></div><div class="meter"><span>Blink &amp; motion</span><div class="bar"><u id="m1"></u></div><span class="mono num" id="v1">–</span></div><div class="meter"><span>Skin texture</span><div class="bar"><u id="m2"></u></div><span class="mono num" id="v2">–</span></div></div>
+        <div id="detOut"><span class="chip wait">WAITING FOR A SCAN</span></div>
+      </div></div></div>
+  </section>
+
+  <section class="slide" id="step-3">
+    <div class="copy"><div class="ghost">03</div><div class="eyebrow">Step 3 of 9</div><h2>Facial <em>recognition</em></h2>
+      <p class="lede">The captured features are compared with every registered template in the secure passenger database. A match retrieves the account. No match means try again or pay another way.</p>
+      <div class="try"><b>TRY IT</b><span>Send your passenger to the terminal, then send a stranger. The amber line is the match threshold.</span></div></div>
+    <div class="viz" data-label="1 : N TEMPLATE COMPARISON"><div class="r" style="gap:26px;align-items:flex-start">
+      <div class="c" style="width:230px;align-items:center"><div class="lab" style="align-self:stretch">At the terminal</div><div class="seg" id="whoSeg"></div><canvas id="capAv" width="400" height="400" style="width:200px;height:200px;border-radius:20px;background:#12303f;border:2px solid var(--teal)"></canvas><button class="btn" id="matchBtn" type="button">Compare</button></div>
+      <div class="c grow" style="gap:6px"><div class="lab"><span>Database templates</span><span>similarity</span></div><div id="tpls" class="c" style="gap:4px"></div><div id="matchOut" style="margin-top:8px"><span class="chip wait">PRESS COMPARE</span></div></div>
+    </div></div>
+  </section>
+
+  <section class="slide" id="step-4">
+    <div class="copy"><div class="ghost">04</div><div class="eyebrow">Step 4 of 9</div><h2>Fare <em>calculation</em></h2>
+      <p class="lede">Once the passenger is identified, the system calculates the fare from the journey and any discount or concession they qualify for.</p>
+      <div class="try"><b>TRY IT</b><span>Tap a boarding stop, then a destination. Change the passenger type and watch the fare update.</span></div></div>
+    <div class="viz" data-label="FARE CALCULATOR · ILLUSTRATIVE RATES"><div class="line" id="line"><div class="seg2" id="lineSeg"></div></div>
+      <div class="r" style="align-items:flex-start;gap:26px"><div class="c" style="width:300px"><div class="lab">Passenger type</div><div class="seg" id="typeSeg2"></div><p id="rateNote" class="mono" style="font-size:13px;color:var(--muted);line-height:1.6"></p></div>
+      <div class="card receipt grow"><div><span id="fTrip"></span><span class="mono num" id="fBase"></span></div><div><span id="fStopsL"></span><span class="mono num" id="fStops"></span></div><div><span id="fDiscL"></span><span class="mono num" id="fDisc" style="color:var(--bad)"></span></div><div class="total"><span>Fare due</span><span class="num" id="fTotal"></span></div></div></div></div>
+  </section>
+
+  <section class="slide" id="step-5">
+    <div class="copy"><div class="ghost">05</div><div class="eyebrow">Step 5 of 9</div><h2>Payment <em>verification</em></h2>
+      <p class="lede">The central server checks the wallet balance or linked payment method. Enough funds and the fare is deducted automatically. Otherwise the payment is declined.</p>
+      <div class="try"><b>TRY IT</b><span>Drag the balance below the fare and run the check to see a decline.</span></div></div>
+    <div class="viz" data-label="CENTRAL SERVER · BALANCE CHECK"><div class="r" style="gap:28px;align-items:stretch">
+      <div class="card c grow"><label class="lab" for="bal">Wallet balance</label><div class="big num" id="balBig"></div><input type="range" id="bal" min="0" max="20" step="0.1"><div class="r" style="justify-content:space-between;font-size:19px;color:var(--muted)"><span>Fare for this trip</span><span class="mono num" id="payFare" style="color:var(--text)"></span></div><button class="btn" id="payBtn" type="button">Run payment check</button></div>
+      <div class="c" style="width:330px;justify-content:center"><div class="lane go" id="laneGo"><span class="chip ok" style="padding:4px 11px;font-size:12px">SUFFICIENT</span><b>Fare deducted</b><p id="goTxt">Taken automatically from the wallet.</p></div><div class="lane no" id="laneNo"><span class="chip bad" style="padding:4px 11px;font-size:12px">INSUFFICIENT</span><b>Payment declined</b><p id="noTxt">The passenger needs another way to pay.</p></div><button class="btn alt" type="button" id="toAlt" data-go="step-8" style="display:none">Pay another way →</button></div>
+    </div></div>
+  </section>
+
+  <section class="slide" id="step-6">
+    <div class="copy"><div class="ghost">06</div><div class="eyebrow">Step 6 of 9</div><h2>Transaction <em>recording</em></h2>
+      <p class="lede">After a successful payment, the server records the passenger account, fare amount, time and transport service, then sends an approval back to the terminal.</p>
+      <div class="try"><b>TRY IT</b><span>Every fare you pay in this deck lands here. Pay a few and watch the ledger grow.</span></div></div>
+    <div class="viz" data-label="SERVER LEDGER · THIS SESSION"><div class="card" style="padding:8px 10px;max-height:380px;overflow:auto"><table><thead><tr><th>Time</th><th>Account</th><th>Service</th><th>Trip</th><th>Method</th><th style="text-align:right">Fare</th></tr></thead><tbody id="logBody"></tbody></table></div>
+      <div class="r" style="justify-content:space-between"><span id="logSum" class="mono" style="color:var(--muted);font-size:14px;letter-spacing:.08em"></span><div class="r" style="gap:10px"><button class="btn alt" type="button" data-go="step-5">Pay a fare →</button><button class="ghostbtn" id="logClear" type="button">CLEAR</button></div></div></div>
+  </section>
+
+  <section class="slide" id="step-7">
+    <div class="copy"><div class="ghost">07</div><div class="eyebrow">Step 7 of 9</div><h2>Payment <em>confirmation</em></h2>
+      <p class="lede">The terminal shows a green tick and plays a confirmation sound. If the payment fails, it shows a red warning with instructions.</p>
+      <div class="try"><b>TRY IT</b><span>Trigger both outcomes. Turn your sound on to hear the two tones.</span></div></div>
+    <div class="viz" data-label="TERMINAL SCREEN"><div class="r" style="gap:50px;justify-content:center"><div class="term" id="term7"><div id="term7In"></div></div>
+      <div class="c" style="width:300px"><button class="btn" id="okBtn" type="button" style="background:var(--ok)">✓ Payment approved</button><button class="btn" id="failBtn" type="button" style="background:var(--bad);color:#fff;box-shadow:none">✕ Payment failed</button><p id="term7Note" style="color:var(--muted);font-size:16px;line-height:1.5"></p></div></div></div>
+  </section>
+
+  <section class="slide" id="step-8">
+    <div class="copy"><div class="ghost">08</div><div class="eyebrow">Step 8 of 9</div><h2>Alternative <em>payment</em></h2>
+      <p class="lede">Passengers whose Face ID payment fails, or who prefer not to use facial recognition, can pay by cash, transport card or QR code. These payments are verified too.</p>
+      <div class="try"><b>TRY IT</b><span>Pick a method. With cash, hand over a note and check the change.</span></div></div>
+    <div class="viz" data-label="OTHER WAYS TO PAY"><div class="pay3" id="altSeg"></div><div class="card" id="altPanel" style="min-height:210px;display:flex;flex-direction:column;gap:14px;justify-content:center"></div></div>
+  </section>
+
+  <section class="slide" id="step-9">
+    <div class="copy"><div class="ghost">09</div><div class="eyebrow">Step 9 of 9</div><h2><em>Boarding</em></h2>
+      <p class="lede">Once payment is verified, through Face ID or an alternative method, the passenger is allowed to board the bus or enter the metro station.</p>
+      <div class="try"><b>TRY IT</b><span>The door only opens after a verified payment in step 5 or step 8.</span></div></div>
+    <div class="viz" data-label="BUS DOOR" style="align-items:center"><svg width="520" height="300" viewBox="0 0 520 300"><rect x="20" y="40" width="480" height="200" rx="36" fill="#17b3a6"/><rect x="20" y="150" width="480" height="18" fill="#fff"/><rect x="50" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect x="152" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect x="254" y="66" width="86" height="64" rx="10" fill="#0d2233"/><rect id="door" x="372" y="66" width="96" height="160" rx="10" fill="#0d2233" style="transition:.5s"/><g id="doorIcon"></g><circle cx="120" cy="244" r="34" fill="#0b1118" stroke="#c9d3da" stroke-width="10"/><circle cx="330" cy="244" r="34" fill="#0b1118" stroke="#c9d3da" stroke-width="10"/><rect x="190" y="14" width="140" height="34" rx="6" fill="#0b1118"/><text x="260" y="38" fill="#ffb627" font-size="18" text-anchor="middle" font-weight="600">24 CITY</text></svg>
+      <div id="boardOut" class="c" style="align-items:center;text-align:center"></div></div>
+  </section>
+
+  <section class="slide wide" id="ride">
+    <div class="r" style="justify-content:space-between;align-items:flex-end"><div class="copy" style="gap:10px"><div class="eyebrow">The whole system · run any scenario</div><h2 style="font-size:50px">From a glance to <em>a seat</em></h2></div>
+      <div class="r" style="gap:16px;align-items:flex-end"><div class="c" style="gap:6px"><div class="lab">Who steps up</div><div class="seg" id="rideSeg"></div></div><button class="btn" id="rideBtn" type="button">▶ Step up to the terminal</button></div></div>
+    <div class="viz" data-label="LIVE DECISION FLOW" style="height:410px;padding:44px 20px 14px;align-items:center"><svg class="flow" width="1440" height="330" viewBox="0 0 1440 330"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l10 5-10 5z" fill="#3b6a85"/></marker></defs><g font-size="14" text-anchor="middle" fill="#eaf4f8" id="flowG"></g></svg></div>
+    <div class="c" style="gap:8px"><div id="rideOut" class="r" style="gap:10px;flex-wrap:wrap;min-height:42px"><span class="chip wait">SET A SCENARIO AND PRESS PLAY</span></div><span id="rideCtx" class="mono" style="color:var(--muted);font-size:14px;letter-spacing:.06em"></span></div>
+  </section>
+
+  <section class="slide" id="end">
+    <div class="copy"><div class="eyebrow">Summary</div><h1 style="font-size:84px">Scan. Match. Pay. <em>Ride.</em></h1>
+      <p class="lede">Registration happens once. Every ride after that runs the same loop: detect a live face, recognise it, calculate, verify, record and confirm, with cash, card and QR always there as a fallback.</p>
+      <div class="r"><button class="btn" type="button" data-go="ride">Run another ride</button><button class="btn alt" type="button" id="resetAll">Reset everything</button></div></div>
+    <div class="viz" data-label="YOUR SESSION"><div class="r" style="gap:16px"><div class="card grow"><div class="lab">Rides paid</div><div class="big num" id="sRides">0</div></div><div class="card grow"><div class="lab">Total fares</div><div class="big num" id="sTotal" style="font-size:54px;line-height:76px"></div></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" id="recap"></div></div>
+  </section>
+
+  <div class="arrows"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
+  <nav aria-label="Slides"><div class="track"></div><div class="fill" id="fill"></div>
+    <svg class="bus" id="bus" viewBox="0 0 58 30"><rect x="1" y="2" width="56" height="21" rx="6" fill="#17b3a6"/><rect x="1" y="14" width="56" height="3" fill="#fff"/><rect x="6" y="5" width="9" height="7" rx="1.5" fill="#0d2233"/><rect x="18" y="5" width="9" height="7" rx="1.5" fill="#0d2233"/><rect x="30" y="5" width="9" height="7" rx="1.5" fill="#0d2233"/><rect x="43" y="5" width="9" height="15" rx="1.5" fill="#0d2233"/><circle cx="14" cy="24" r="5" fill="#0b1118" stroke="#c9d3da" stroke-width="2"/><circle cx="43" cy="24" r="5" fill="#0b1118" stroke="#c9d3da" stroke-width="2"/></svg>
+  </nav>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const names=['Start','Register','Detect','Recognise','Fare','Verify','Record','Confirm','Alternative','Board','Full ride','Summary'];
+const slides=[...document.querySelectorAll('.slide')],ids=slides.map(s=>s.id),stage=$('stage'),nav=document.querySelector('nav');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(){const f=$('fit');stage.style.transform=`scale(${Math.min(f.clientWidth/1600,f.clientHeight/900)})`}
+addEventListener('resize',fit);fit();
+const TICK='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',CROSS='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+const chip=(k,t)=>`<span class="chip ${k} pop">${k==='ok'?TICK:k==='bad'?CROSS:''}${t}</span>`;
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- state (amounts are in units: 1 unit = $1 or 10,000 dong, illustrative only)
+const SKIN=['#f6cfa8','#e0a878','#b9805a','#7d5238'],HAIRC=['#2a1d16','#6b4423','#d9a441','#c0392b','#9aa7b3'],HAIR=['Short','Long','Bun','None'];
+const TYPES=[['adult','Adult',0],['student','Student −50%',.5],['senior','Senior −60%',.6]];
+const STOPS=['Central','Market','Riverside','University','Stadium','Airport'];
+const BASE=.5,PER=.2;
+const fresh=()=>({cur:'USD',reg:false,name:'',face:{skin:0,hc:0,hair:0,gl:false,shirt:'#ff6b4a'},type:'adult',bal:5,real:'live',who:'me',from:0,to:3,paid:null,last:null,alt:null,tender:0,log:[],ride:'me',stranger:null});
+let S=fresh();
+const money=u=>S.cur==='USD'?'$'+u.toFixed(2):Math.round(u*10000).toLocaleString('vi-VN')+' ₫';
+const fare=()=>{const n=Math.abs(S.to-S.from),d=TYPES.find(t=>t[0]===S.type)[2],gross=BASE+PER*n;return{n,d,gross,net:Math.round(gross*(1-d)*100)/100}};
+const acct=()=>'#4821';
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DB=[['#1203','Passenger A',{skin:1,hc:0,hair:1,gl:false,shirt:'#2f6fde'}],['#2077','Passenger B',{skin:3,hc:0,hair:0,gl:true,shirt:'#8e5cf2'}],['#3310','Passenger C',{skin:0,hc:2,hair:2,gl:false,shirt:'#19b86a'}],['#3984','Passenger D',{skin:2,hc:4,hair:3,gl:true,shirt:'#e0a23a'}],['#5126','Passenger E',{skin:1,hc:3,hair:1,gl:false,shirt:'#d9486e'}]];
+
+// ---------- drawing
+const LM=[[-.78,.15],[-.74,-.2],[-.6,-.52],[-.36,-.78],[0,-.9],[.36,-.78],[.6,-.52],[.74,-.2],[.78,.15],[-.6,.4],[-.38,.48],[-.16,.42],[.16,.42],[.38,.48],[.6,.4],[-.52,.1],[-.36,.16],[-.2,.1],[-.36,.04],[.2,.1],[.36,.16],[.52,.1],[.36,.04],[0,.22],[0,.02],[-.14,-.14],[0,-.18],[.14,-.14],[-.3,-.42],[-.12,-.35],[0,-.37],[.12,-.35],[.3,-.42],[0,-.52],[-.4,.75],[0,.84],[.4,.75],[-.5,-.14],[.5,-.14]];
+const LE=(()=>{const e=new Set();LM.forEach((a,i)=>LM.map((b,j)=>[Math.hypot(a[0]-b[0],a[1]-b[1]),j]).filter(d=>d[1]!==i).sort((x,y)=>x[0]-y[0]).slice(0,3).forEach(d=>e.add(Math.min(i,d[1])+'-'+Math.max(i,d[1]))));return[...e].map(s=>s.split('-').map(Number))})();
+function mesh(cv,{color='#22d3c5',n=99,lw=3,r=5,glow=14,wob=0,clear=true,cx=.5,cy=.5,sc=.44,alpha=1}={}){const c=cv.getContext('2d'),w=cv.width,h=cv.height,s=Math.min(w,h)*sc;if(clear)c.clearRect(0,0,w,h);c.save();
+  const P=LM.map(([x,y],i)=>[w*cx+(x+Math.sin(wob+i)*.008)*s,h*cy-(y+Math.cos(wob*1.3+i)*.008)*s]);
+  c.strokeStyle=c.fillStyle=color;c.lineWidth=lw;c.shadowColor=color;c.shadowBlur=glow;c.globalAlpha=.7*alpha;c.beginPath();for(const[a,b]of LE)if(a<n&&b<n){c.moveTo(...P[a]);c.lineTo(...P[b])}c.stroke();c.globalAlpha=alpha;for(let i=0;i<Math.min(n,P.length);i++){c.beginPath();c.arc(P[i][0],P[i][1],r,0,7);c.fill()}c.restore()}
+function avatar(cv,f){const c=cv.getContext('2d'),u=cv.width/200;c.save();c.clearRect(0,0,cv.width,cv.height);c.scale(u,u);const sk=SKIN[f.skin],hc=HAIRC[f.hc];
+  c.fillStyle=f.shirt;c.beginPath();c.ellipse(100,212,74,58,0,0,7);c.fill();c.fillStyle=sk;c.fillRect(87,136,26,30);
+  if(f.hair===1){c.fillStyle=hc;c.beginPath();c.roundRect(46,56,108,112,[50,50,26,26]);c.fill()}
+  if(f.hair===2){c.fillStyle=hc;c.beginPath();c.arc(100,30,19,0,7);c.fill()}
+  c.fillStyle=sk;c.beginPath();c.ellipse(100,96,47,55,0,0,7);c.fill();c.beginPath();c.arc(52,100,8,0,7);c.arc(148,100,8,0,7);c.fill();
+  if(f.hair!==3){c.fillStyle=hc;c.beginPath();c.ellipse(100,80,50,42,0,Math.PI,2*Math.PI);c.quadraticCurveTo(128,62,100,66);c.quadraticCurveTo(72,62,50,80);c.fill()}
+  c.fillStyle='#1b1b24';c.beginPath();c.arc(82,100,5,0,7);c.arc(118,100,5,0,7);c.fill();c.strokeStyle='#1b1b24';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(74,88);c.lineTo(90,86);c.moveTo(110,86);c.lineTo(126,88);c.stroke();
+  c.strokeStyle='#8a2f35';c.lineWidth=4;c.beginPath();c.arc(100,112,15,.2*Math.PI,.8*Math.PI);c.stroke();
+  if(f.gl){c.strokeStyle='#10202c';c.lineWidth=4;c.beginPath();c.arc(82,100,14,0,7);c.moveTo(132,100);c.arc(118,100,14,0,7);c.moveTo(96,100);c.lineTo(104,100);c.stroke()}
+  c.restore()}
+const faceMesh=(cv,o={})=>mesh(cv,{clear:false,cx:.5,cy:.47,sc:.27,lw:cv.width/130,r:cv.width/85,glow:8,...o});
+const randFace=R=>({skin:Math.floor(R()*4),hc:Math.floor(R()*5),hair:Math.floor(R()*4),gl:R()>.6,shirt:['#ff6b4a','#2f6fde','#8e5cf2','#19b86a','#d9486e'][Math.floor(R()*5)]});
+
+// ---------- sound (only ever started from a click)
+let AC=null;function tone(seq){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const[f,d,type]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.8}}catch(e){}}
+const beepOk=()=>tone([[1318,.14],[1760,.3]]),beepBad=()=>tone([[160,.22,'square'],[120,.32,'square']]);
+
+// ---------- generic segmented control
+function seg(id,opts,get,set,swatch){const el=$(id);el.innerHTML='';opts.forEach(([v,label])=>{const b=document.createElement('button');b.type='button';if(swatch){b.style.setProperty('--c',label);b.setAttribute('aria-label',swatch+' '+(v+1))}else b.textContent=label;b.setAttribute('aria-pressed',String(get()===v));b.onclick=()=>{set(v);refresh()};el.appendChild(b)})}
+let timers=[],raf=0;const later=(f,ms)=>{const t=setTimeout(f,reduce?0:ms);timers.push(t);return t};
+
+// ---------- record a paid ride
+function pay(method){const f=fare(),now=new Date();S.paid={method,fare:f.net};S.last='ok';S.log.unshift({t:now.toLocaleTimeString('en-GB'),acct:method==='Face ID'?acct():'—',trip:STOPS[S.from]+' → '+STOPS[S.to],method,fare:f.net,fresh:true});if(method==='Face ID')S.bal=Math.round((S.bal-f.net)*100)/100}
+
+// ---------- per-slide renderers
+const R={
+ intro(){const cv=$('heroFace'),t0=performance.now();cancelAnimationFrame(raf);(function f(now){const t=(now-t0)/1000;mesh(cv,{lw:5,r:9,glow:22,n:reduce?99:Math.floor(Math.min(1,t/1.6)*40),wob:reduce?0:t*2});if(cur===0)raf=requestAnimationFrame(f)})(t0)},
+ 'step-1'(){const F=S.face;seg('skinSeg',SKIN.map((c,i)=>[i,c]),()=>F.skin,v=>F.skin=v,'Skin tone');seg('hcSeg',HAIRC.map((c,i)=>[i,c]),()=>F.hc,v=>F.hc=v,'Hair colour');seg('hairSeg',HAIR.map((h,i)=>[i,h]),()=>F.hair,v=>F.hair=v);seg('glSeg',[[false,'No glasses'],[true,'Glasses']],()=>F.gl,v=>F.gl=v);
+  seg('typeSeg',TYPES,()=>S.type,v=>S.type=v);avatar($('avReg'),F);if(S.reg)faceMesh($('avReg'));$('top').value=S.bal;$('topOut').textContent=money(S.bal);if($('nm').value!==S.name)$('nm').value=S.name;
+  $('regBtn').textContent=S.reg?'Update account':'Create account';
+  if(S.reg&&!$('regSteps').dataset.live)$('regSteps').innerHTML=chip('ok','ACCOUNT '+acct()+' · '+esc(S.name).toUpperCase());else if(!S.reg)$('regSteps').innerHTML='<span class="chip wait">NOT REGISTERED YET</span>'},
+ 'step-2'(){seg('realSeg',[['live','Live face'],['photo','Printed photo'],['screen','Phone screen']],()=>S.real,v=>{S.real=v;resetDet()});const w=$('detWrap');w.className=S.real==='photo'?'photo':S.real==='screen'?'screen':'';avatar($('detAv'),S.face)},
+ 'step-3'(){seg('whoSeg',[['me',S.reg?esc(S.name):'You'],['x','A stranger']],()=>S.who,v=>{S.who=v;if(v==='x')S.stranger=randFace(rng(Date.now()));matchReset()});if(!S.stranger)S.stranger=randFace(rng(77));avatar($('capAv'),S.who==='me'?S.face:S.stranger);faceMesh($('capAv'));if(!$('tpls').children.length)matchReset()},
+ 'step-4'(){seg('typeSeg2',TYPES,()=>S.type,v=>S.type=v);const L=$('line');if(!L.querySelector('.st'))STOPS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='st';b.style.left=(i/5*100)+'%';b.innerHTML=`<em></em><span>${s}</span>`;b.setAttribute('aria-label','Stop '+s);b.onclick=()=>{if(S.pick){if(i!==S.from){S.to=i;S.pick=false}}else{S.from=i;if(S.to===i)S.to=i<5?i+1:i-1;S.pick=true}refresh()};L.appendChild(b)});
+  [...L.querySelectorAll('.st')].forEach((b,i)=>{b.classList.toggle('a',i===S.from);b.classList.toggle('b',i===S.to);b.firstChild.textContent=i===S.from?'BOARD':i===S.to?'EXIT':''});
+  const a=Math.min(S.from,S.to),z=Math.max(S.from,S.to);$('lineSeg').style.left=(a/5*100)+'%';$('lineSeg').style.width=((z-a)/5*100)+'%';
+  const f=fare();$('fTrip').textContent='Base fare';$('fBase').textContent=money(BASE);$('fStopsL').textContent=`${f.n} stop${f.n>1?'s':''} × ${money(PER)}`;$('fStops').textContent=money(PER*f.n);$('fDiscL').textContent=f.d?TYPES.find(t=>t[0]===S.type)[1].replace(/ −.*/,'')+' concession':'No concession';$('fDisc').textContent=f.d?'−'+Math.round(f.d*100)+'%  (−'+money(f.gross-f.net)+')':'—';$('fTotal').textContent=money(f.net);
+  $('rateNote').textContent=`${STOPS[S.from]} → ${STOPS[S.to]} · ${money(BASE)} base + ${money(PER)} per stop. Rates are made up for this demo.`},
+ 'step-5'(){const f=fare();$('bal').value=S.bal;$('balBig').textContent=money(S.bal);$('payFare').textContent=money(f.net);$('balBig').style.color=S.bal<f.net?'var(--bad)':'var(--text)'},
+ 'step-6'(){$('logBody').innerHTML=S.log.length?S.log.map(l=>`<tr class="${l.fresh?'new rise':''}"><td class="n">${l.t}</td><td class="n">${l.acct}</td><td>Bus 24</td><td>${l.trip}</td><td>${l.method}</td><td class="n" style="text-align:right">${money(l.fare)}</td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:40px 0">No transactions yet. Pay a fare in step 5 or step 8 and it will be recorded here.</td></tr>';S.log.forEach(l=>l.fresh=false);$('logSum').textContent=`${S.log.length} TRANSACTION${S.log.length===1?'':'S'} · TOTAL ${money(S.log.reduce((a,l)=>a+l.fare,0))}`},
+ 'step-7'(){drawTerm(S.last)},
+ 'step-8'(){const el=$('altSeg');el.innerHTML='';[['cash','Cash','Coins or notes','<svg width="76" height="54" viewBox="0 0 150 110"><rect x="12" y="34" width="110" height="58" rx="8" fill="#2c9d57" transform="rotate(-8 67 63)"/><rect x="18" y="26" width="110" height="58" rx="8" fill="#3fc873"/><circle cx="73" cy="55" r="16" fill="none" stroke="#d9ffe6" stroke-width="4"/><circle cx="122" cy="84" r="18" fill="#ffb627" stroke="#b97a00" stroke-width="3"/></svg>'],['card','Transport card','Tap on the reader','<svg width="80" height="54" viewBox="0 0 160 104"><rect x="4" y="4" width="152" height="96" rx="12" fill="#2f6fde"/><rect x="18" y="20" width="34" height="24" rx="4" fill="#ffe08a"/><path d="M112 78a14 14 0 0 0 0-24M122 86a26 26 0 0 0 0-40M132 94a38 38 0 0 0 0-56" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'],['qr','QR code','Scan from a phone','<svg width="54" height="54" viewBox="0 0 54 54"><rect width="54" height="54" rx="6" fill="#fff"/><g fill="#0b1b26"><rect x="5" y="5" width="16" height="16"/><rect x="33" y="5" width="16" height="16"/><rect x="5" y="33" width="16" height="16"/><rect x="25" y="25" width="6" height="6"/><rect x="35" y="27" width="6" height="6"/><rect x="43" y="35" width="6" height="6"/><rect x="27" y="39" width="6" height="10"/><rect x="37" y="43" width="6" height="6"/><rect x="25" y="9" width="4" height="10"/></g><g fill="#fff"><rect x="9" y="9" width="8" height="8"/><rect x="37" y="9" width="8" height="8"/><rect x="9" y="37" width="8" height="8"/></g></svg>']].forEach(([v,t,d,ic])=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(S.alt===v));b.innerHTML=`${ic}<b>${t}</b><small>${d}</small>`;b.onclick=()=>{S.alt=v;S.tender=0;S.altDone=false;refresh()};el.appendChild(b)});altPanel()},
+ 'step-9'(){const ok=!!S.paid;$('door').setAttribute('fill',ok?'#3fe08c':'#0d2233');$('doorIcon').innerHTML=ok?'<path d="M398 148l16 16 30-34" fill="none" stroke="#06141f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>':'<rect x="402" y="140" width="36" height="30" rx="5" fill="#ff6464"/><path d="M409 140v-10a11 11 0 0 1 22 0v10" fill="none" stroke="#ff6464" stroke-width="6"/>';
+  $('boardOut').innerHTML=ok?`${chip('ok','PAYMENT VERIFIED · '+S.paid.method.toUpperCase())}<p style="font:800 34px var(--display)">Welcome aboard${S.reg&&S.paid.method==='Face ID'?', '+esc(S.name):''}.</p><p style="color:var(--muted)">${money(S.paid.fare)} for ${STOPS[S.from]} → ${STOPS[S.to]}</p><button class="btn alt" type="button" id="newRide">Start a new ride</button>`:`${chip('bad','NO VERIFIED PAYMENT')}<p style="font:800 30px var(--display)">The door stays closed.</p><div class="r"><button class="btn" type="button" data-go="step-5">Pay with Face ID</button><button class="btn alt" type="button" data-go="step-8">Pay another way</button></div>`;
+  const n=$('newRide');if(n)n.onclick=()=>{S.paid=null;S.last=null;refresh()}},
+ ride(){seg('rideSeg',[['me',S.reg?esc(S.name):'You (unregistered)'],['x','A stranger'],['photo','A photo of you']],()=>S.ride,v=>S.ride=v);const f=fare();$('rideCtx').textContent=`TRIP ${STOPS[S.from].toUpperCase()} → ${STOPS[S.to].toUpperCase()} · FARE ${money(f.net)} · WALLET ${money(S.bal)}`},
+ end(){$('sRides').textContent=S.log.length;$('sTotal').textContent=money(S.log.reduce((a,l)=>a+l.fare,0));$('recap').innerHTML=names.slice(1,10).map((n,i)=>`<button class="card" type="button" data-go="step-${i+1}" style="padding:14px 16px;display:flex;gap:12px;align-items:center;text-align:left"><span class="mono" style="color:var(--amber);font-size:20px;font-weight:600">${String(i+1).padStart(2,'0')}</span><b style="font:700 19px var(--display)">${n}</b></button>`).join('')}
+};
+
+// step 1 actions
+$('nm').oninput=e=>{S.name=e.target.value;topBar()};
+$('top').oninput=e=>{S.bal=+e.target.value;$('topOut').textContent=money(S.bal);topBar()};
+$('rnd').onclick=()=>{S.face=randFace(rng(Date.now()));refresh()};
+$('regBtn').onclick=()=>{if(!S.name.trim())S.name='Guest';S.reg=true;const el=$('regSteps');el.dataset.live='1';el.innerHTML='';['Identity verified','Facial template stored','Payment method linked · '+money(S.bal)].forEach((t,i)=>later(()=>{el.insertAdjacentHTML('beforeend',chip('ok',t.toUpperCase()))},350+i*550));later(()=>{el.insertAdjacentHTML('beforeend',`<div class="r rise" style="margin-top:6px"><b style="font:700 20px var(--display)">Account ${acct()} is ready.</b><button class="btn alt" type="button" data-go="step-2" style="padding:9px 16px;font-size:16px">Go to the terminal →</button></div>`);delete el.dataset.live},2100);refresh()};
+// step 2 actions
+function resetDet(){[0,1,2].forEach(i=>{$('m'+i).style.width='0';$('v'+i).textContent='–'});$('detOut').innerHTML='<span class="chip wait">WAITING FOR A SCAN</span>';$('detFinder').style.setProperty('--fc','#22d3c5');$('detFinder').classList.remove('scan')}
+$('scanBtn').onclick=()=>{resetDet();const F=$('detFinder');F.classList.add('scan');const sc={live:[94,91,96],photo:[6,2,38],screen:[9,74,17]}[S.real];
+  sc.forEach((v,i)=>later(()=>{$('m'+i).style.width=v+'%';$('m'+i).style.setProperty('--bc',v>=60?'#3fe08c':'#ff6464');$('v'+i).textContent=v+'%'},500+i*450));
+  later(()=>{F.classList.remove('scan');const live=S.real==='live';F.style.setProperty('--fc',live?'#3fe08c':'#ff6464');if(live){faceMesh($('detAv'),{color:'#3fe08c'});beepOk()}else beepBad();
+   $('detOut').innerHTML=live?chip('ok','REAL PERSON · CONTINUE TO RECOGNITION'):chip('bad',S.real==='photo'?'FLAT IMAGE · NO DEPTH, NO BLINK':'SCREEN DETECTED · FLAT, PIXEL PATTERN')+'<p class="rise" style="margin-top:10px;color:var(--muted);font-size:15px">Spoof rejected. The passenger is asked to try again or pay another way.</p>'},2000)};
+// step 3 actions
+function tplList(){const l=DB.map(d=>({id:d[0],name:d[1],face:d[2]}));if(S.reg)l.splice(2,0,{id:acct(),name:S.name,face:S.face,me:true});return l}
+function matchReset(){const T=tplList();$('tpls').innerHTML=T.map((t,i)=>`<div class="tplrow" id="tr${i}"><canvas width="88" height="88" id="tc${i}"></canvas><span><b>${esc(t.name)}</b><br><span class="mono" style="color:var(--muted);font-size:13px">${t.id}</span></span><div class="bar"><u></u></div><span class="mono num">–</span></div>`).join('');T.forEach((t,i)=>avatar($('tc'+i),t.face));$('matchOut').innerHTML='<span class="chip wait">PRESS COMPARE</span>'}
+$('matchBtn').onclick=()=>{matchReset();const T=tplList(),who=S.who==='me'?S.face:S.stranger,Rn=rng(JSON.stringify(who).length*131+who.skin*17+who.hc*5+who.hair);let best=null;
+  T.forEach((t,i)=>{const same=S.who==='me'&&t.me;let sc=same?96+Math.floor(Rn()*3):22+Math.floor(Rn()*30)+(t.face.skin===who.skin?8:0)+(t.face.hair===who.hair?7:0)+(t.face.gl===who.gl?4:0);if(!best||sc>best.sc)best={sc,t,i};
+   later(()=>{const row=$('tr'+i);row.querySelector('u').style.width=sc+'%';row.querySelector('u').style.setProperty('--bc',sc>=80?'#3fe08c':'#5f86a3');row.lastChild.textContent=sc+'%'},250+i*260)});
+  later(()=>{if(best.sc>=80){$('tr'+best.i).classList.add('hit');beepOk();$('matchOut').innerHTML=chip('ok',`MATCH ${best.sc}% · ACCOUNT ${best.t.id} RETRIEVED`)}else{beepBad();$('matchOut').innerHTML=chip('bad',`NO MATCH · BEST ${best.sc}% IS BELOW 80%`)+`<p class="rise" style="margin-top:8px;color:var(--muted);font-size:15px">${S.who==='me'&&!S.reg?'You have not registered yet, so there is no template to match. ':''}Try again or use another payment method.</p>`}},400+T.length*260)};
+// step 5 actions
+$('bal').oninput=e=>{S.bal=+e.target.value;R['step-5']();topBar();$('laneGo').classList.remove('on');$('laneNo').classList.remove('on');$('toAlt').style.display='none'};
+$('payBtn').onclick=()=>{const f=fare(),go=$('laneGo'),no=$('laneNo');go.classList.remove('on');no.classList.remove('on');$('toAlt').style.display='none';$('payBtn').disabled=true;later(()=>{$('payBtn').disabled=false;if(S.bal>=f.net){const before=S.bal;pay('Face ID');go.classList.add('on');$('goTxt').textContent=`${money(before)} − ${money(f.net)} = ${money(S.bal)} left in the wallet.`;beepOk()}else{S.last='fail';no.classList.add('on');$('noTxt').textContent=`Short by ${money(f.net-S.bal)}. Nothing is deducted.`;$('toAlt').style.display='';beepBad()}refresh()},600)};
+$('logClear').onclick=()=>{S.log=[];refresh()};
+// step 7
+function drawTerm(st){const T=$('term7'),I=$('term7In');T.classList.remove('good','fail');void T.offsetWidth;if(st==='ok'){T.style.setProperty('--tc','#12b55a');T.classList.add('good');I.innerHTML=`<div class="dot pop"><svg width="70" height="70" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#12b55a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>PAID</b><small>Fare ${money(S.paid?S.paid.fare:fare().net)}</small>`;$('term7Note').textContent='Green tick plus a rising two-note chime. The passenger can keep walking.'}
+  else if(st==='fail'){T.style.setProperty('--tc','#e0343f');T.classList.add('fail');I.innerHTML=`<div class="dot pop"><svg width="64" height="64" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#e0343f" stroke-width="3.4" stroke-linecap="round"/></svg></div><b>FAILED</b><small>Try again or use another payment method</small>`;$('term7Note').textContent='Red warning, a low buzz and on-screen instructions pointing to cash, card or QR.'}
+  else{T.style.setProperty('--tc','#0d2233');I.innerHTML='<svg width="96" height="110" viewBox="0 0 96 110"><ellipse cx="48" cy="50" rx="34" ry="44" fill="none" stroke="#6f86c9" stroke-width="5"/><circle cx="36" cy="44" r="4" fill="#6f86c9"/><circle cx="60" cy="44" r="4" fill="#6f86c9"/><path d="M34 64q14 12 28 0" fill="none" stroke="#6f86c9" stroke-width="5" stroke-linecap="round"/></svg><b style="font-size:22px">LOOK AT THE CAMERA</b>';$('term7Note').textContent='The terminal is idle. Press a button to see how it reports each outcome.'}}
+$('okBtn').onclick=()=>{S.last='ok';drawTerm('ok');beepOk()};$('failBtn').onclick=()=>{S.last='fail';drawTerm('fail');beepBad()};
+// step 8
+function altPanel(){const P=$('altPanel'),f=fare();if(!S.alt){P.innerHTML='<p style="color:var(--muted);text-align:center;font-size:18px">Choose a method above to pay '+money(f.net)+' for '+STOPS[S.from]+' → '+STOPS[S.to]+'.</p>';return}
+  if(S.altDone){P.innerHTML=`<div class="r" style="justify-content:space-between">${chip('ok','PAYMENT VERIFIED · '+S.paid.method.toUpperCase())}<button class="btn" type="button" data-go="step-9">Board the bus →</button></div>${S.alt==='cash'&&S.tender>f.net?`<p style="font-size:19px">Change due: <b class="mono">${money(S.tender-S.paid.fare)}</b></p>`:''}`;return}
+  if(S.alt==='cash'){const notes=[.5,1,2,5,10];P.innerHTML=`<div class="r" style="justify-content:space-between"><span style="font-size:19px">Fare due <b class="mono">${money(f.net)}</b></span><span style="font-size:19px">Handed over <b class="mono" style="color:var(--amber)">${money(S.tender)}</b></span><span style="font-size:19px">${S.tender>=f.net?'Change':'Still owed'} <b class="mono" style="color:${S.tender>=f.net?'var(--ok)':'var(--bad)'}">${money(Math.abs(S.tender-f.net))}</b></span></div><div class="seg">${notes.map(n=>`<button type="button" data-note="${n}">+ ${money(n)}</button>`).join('')}<button type="button" data-note="0">Clear</button></div><button class="btn" type="button" id="altPay" ${S.tender>=f.net?'':'disabled'}>Driver confirms cash</button>`;
+   P.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>{const n=+b.dataset.note;S.tender=n?Math.round((S.tender+n)*100)/100:0;altPanel()})}
+  else P.innerHTML=`<p style="font-size:19px">${S.alt==='card'?'Tap the transport card on the reader. Its stored value is checked before the fare is taken.':'Show the QR code to the scanner. The payment app confirms the charge.'}</p><button class="btn" type="button" id="altPay">${S.alt==='card'?'Tap card':'Scan QR'} · ${money(f.net)}</button>`;
+  const b=$('altPay');if(b)b.onclick=()=>{b.disabled=true;b.textContent='Verifying…';later(()=>{pay({cash:'Cash',card:'Transport card',qr:'QR code'}[S.alt]);S.altDone=true;beepOk();refresh()},700)}}
+// full ride
+const NODES={};(()=>{const G=$('flowG'),NS='http://www.w3.org/2000/svg';const el=(t,a,p=G)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+  const node=(key,x,y,l1,l2,kind,cls)=>{const g=el('g',{class:'n '+(cls||'')});if(kind==='d')el('polygon',{points:`${x},${y-46} ${x+70},${y} ${x},${y+46} ${x-70},${y}`},g);else el('rect',{x:x-66,y:y-34,width:132,height:68,rx:14},g);const t1=el('text',{x,y:l2?y-3:y+5},g);t1.textContent=l1;if(l2){const t2=el('text',{x,y:y+16,fill:'#8eabbb','font-size':12},g);t2.textContent=l2}NODES[key]=g};
+  const arrow=(d,label,lx,ly,col)=>{el('path',{d,'marker-end':'url(#ar)'});if(label){const t=el('text',{x:lx,y:ly,'font-size':12,fill:col||'#8eabbb'});t.textContent=label}};
+  const X=i=>84+i*159,Y=80,Y2=262,D=[2,3,5];
+  node('approach',X(0),Y,'APPROACH','terminal');node('capture',X(1),Y,'CAPTURE','face');node('live',X(2),Y,'LIVE?','','d');node('match',X(3),Y,'MATCH?','','d');node('fare',X(4),Y,'FARE','calculated');node('funds',X(5),Y,'FUNDS?','','d');node('deduct',X(6),Y,'DEDUCT','+ record');node('tick',X(7),Y,'GREEN TICK','+ sound',null,'g');node('board',X(8),Y,'BOARD','',null,'g');
+  node('warn',X(4),Y2,'RED WARNING','instructions',null,'b');node('alt',X(6),Y2,'OTHER WAY','cash · card · QR',null,'y');node('verified',X(7),Y2,'VERIFIED','',null,'g');
+  for(let i=0;i<8;i++){const a=X(i)+(D.includes(i)?70:66),b=X(i+1)-(D.includes(i+1)?70:66)-3;arrow(`M${a} ${Y}H${b}`,D.includes(i)?'YES':'',a+10,Y-10,'#3fe08c')}
+  arrow(`M${X(2)} ${Y+46}V${Y2}H${X(4)-69}`,'NO · SPOOF',X(2)+10,Y+78,'#ff6464');arrow(`M${X(3)} ${Y+46}V${Y2-16}H${X(4)-69}`,'NO',X(3)+10,Y+78,'#ff6464');arrow(`M${X(5)} ${Y+46}V${Y2}H${X(4)+69}`,'NO · DECLINED',X(5)-116,Y+78,'#ff6464');
+  arrow(`M${X(4)} ${Y2+34}V${Y2+58}H${X(6)}V${Y2+37}`);arrow(`M${X(6)+66} ${Y2}H${X(7)-69}`);arrow(`M${X(7)+66} ${Y2}H${X(8)}V${Y+37}`);
+})();
+$('rideBtn').onclick=()=>{Object.values(NODES).forEach(n=>n.classList.remove('lit'));const f=fare(),path=['approach','capture','live'];let msg,ok=false,why='';
+  if(S.ride==='photo'){why='Liveness check failed: a photo has no depth and does not blink.'}
+  else{path.push('match');if(S.ride==='x'||!S.reg){why=S.ride==='x'?'No registered template matches this face.':'You have not registered, so no template matches.'}
+   else{path.push('fare','funds');if(S.bal<f.net){why=`Wallet has ${money(S.bal)}, fare is ${money(f.net)}. Payment declined.`}else{path.push('deduct','tick','board');ok=true}}}
+  if(!ok)path.push('warn','alt','verified','board');$('rideBtn').disabled=true;$('rideOut').innerHTML='<span class="chip info">RUNNING…</span>';
+  path.forEach((k,i)=>later(()=>{NODES[k].classList.add('lit');if(k==='tick')beepOk();if(k==='warn')beepBad()},i*(reduce?0:420)));
+  later(()=>{$('rideBtn').disabled=false;if(ok){pay('Face ID');msg=chip('ok',`BOARDED BY FACE ID · ${money(f.net)} DEDUCTED`)}else{pay('Cash');msg=chip('bad','FACE ID FAILED')+' '+chip('ok','BOARDED AFTER PAYING CASH')+`<span style="color:var(--muted);font-size:15px">${why}</span>`}$('rideOut').innerHTML=msg;topBar();R.ride()},path.length*420+200)};
+$('resetAll').onclick=()=>{const c=S.cur;S=fresh();S.cur=c;$('tpls').innerHTML='';$('regSteps').innerHTML='';refresh()};
+
+// ---------- shell
+function topBar(){avatar($('whoAv'),S.face);$('whoName').textContent=S.reg?S.name:(S.name||'No account yet');$('whoBal').textContent=money(S.bal)}
+function refresh(){seg('curSeg',[['USD','$'],['VND','₫']],()=>S.cur,v=>S.cur=v);topBar();const f=R[ids[cur]];if(f)f()}
+const stops=ids.map((id,i)=>{const b=document.createElement('button');b.className='stop';b.type='button';b.style.left=(i/(ids.length-1)*100)+'%';b.innerHTML=`<span>${i>0&&i<10?i+' ':''}${names[i]}</span>`;b.setAttribute('aria-label','Go to '+names[i]);b.onclick=()=>go(i);nav.appendChild(b);return b});
+let cur=-1;
+function go(i,fromHash){i=Math.max(0,Math.min(ids.length-1,i));if(i===cur)return;cur=i;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];$('payBtn').disabled=false;$('rideBtn').disabled=false;delete $('regSteps').dataset.live;
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));stops.forEach((s,k)=>{s.classList.toggle('done',k<i);s.classList.toggle('cur',k===i)});
+  const pct=i/(ids.length-1)*100;$('fill').style.width=pct+'%';$('bus').style.left=pct+'%';$('count').textContent=String(i+1).padStart(2,'0')+' / '+ids.length;
+  if(ids[i]==='step-2')resetDet();if(ids[i]==='step-3')$('tpls').innerHTML='';if(ids[i]==='step-5'){$('laneGo').classList.remove('on');$('laneNo').classList.remove('on');$('toAlt').style.display='none'}
+  if(ids[i]==='step-8'&&S.altDone){S.alt=null;S.altDone=false}
+  refresh();if(!fromHash){try{history.replaceState(null,'','#'+ids[i])}catch(e){}}}
+function fromHash(){const k=ids.indexOf(location.hash.slice(1));go(k<0?0:k,true)}
+addEventListener('hashchange',fromHash);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(ids.indexOf(b.dataset.go))});
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(ids.length-1)});
+$('next').onclick=()=>go(cur+1);$('prev').onclick=()=>go(cur-1);
+let tx=null;addEventListener('touchstart',e=>{tx=e.target.closest('input,button,.seg')?null:e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(cur+(dx<0?1:-1));tx=null});
+$('fs').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
+fromHash();
+</script>
+</body>
+</html>
